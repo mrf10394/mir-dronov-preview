@@ -85,7 +85,7 @@ for(const [a,b] of [[1,0],[0,1],[-1,0],[0,-1]].map((v,i,l)=>[v,l[(i+1)%4]]))tube
 // to the white motor contact pad using the interactive wiring task.
 const plug=[];
 MOT.forEach(([x,z],i)=>{
- const g=G['m'+i]=group(CX+x,z);
+ const g=G['m'+i]=group(CX+x,z);g.userData.motorIndex=i;
  cyl(g,.8,.12,redm,0,-.1,0);cyl(g,.55,.35,copper,0,.12,0);
  for(let k=0;k<8;k++)box(g,.22,.4,.1,black,Math.cos(k*.785)*.6,.13,Math.sin(k*.785)*.6).rotation.y=-k*.785+1.57;
  cyl(g,.76,.3,black,0,.45,0);cyl(g,.78,.07,redm,0,.62,0);cyl(g,.09,.6,silver,0,.9,0,12);
@@ -94,7 +94,18 @@ MOT.forEach(([x,z],i)=>{
  // White contact pad only: no pre-connected motor or FC wires.
  box(root,.5,.18,.34,white,px,0,pz);
 });
-G.props=group(-15,3);MOT.forEach(([x,z])=>{const g=new THREE.Group();g.position.set(x,0,z);G.props.add(g);cyl(g,.3,.16,black,0,0,0);for(let i=0;i<3;i++){const b=add(g,new THREE.SphereGeometry(1,20,8),mat('#35c8d8',.1,.25,{transparent:true,opacity:.6}),Math.cos(i*2.094)*1.55,0,-Math.sin(i*2.094)*1.55);b.scale.set(1.55,.05,.6);b.rotation.y=i*2.094;}});G.props.scale.setScalar(.3);
+G.props=group(0,0);const propItems=[];
+MOT.forEach(([x,z],i)=>{
+ const g=new THREE.Group();G.props.add(g);
+ // Four enlarged three-blade props wait on the bench until the learner installs them.
+ g.position.set(-15+(i%2)*2.15,0,2.2+Math.floor(i/2)*2.15);
+ cyl(g,.3,.16,black,0,0,0);
+ for(let k=0;k<3;k++){
+  const blade=add(g,new THREE.SphereGeometry(1,20,8),mat('#f0f3f2',.08,.32),Math.cos(k*2.094)*1.55,0,-Math.sin(k*2.094)*1.55);
+  blade.scale.set(1.55,.055,.6);blade.rotation.y=k*2.094;
+ }
+ g.scale.setScalar(1.15);propItems.push(g);
+});
 // ---------- контакты ----------
 const pins={},hit=[];
 // [название, назначение, напряжение, сигнал, UART]
@@ -147,15 +158,35 @@ function choose(m){
 TASKS.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t[0];b.onclick=()=>{current=i;look(t[2]);};$('views').append(b);});
 const all=document.createElement('button');all.textContent='Весь стол';all.onclick=()=>look([-1,0,40]);$('views').append(all);
 // ---------- сборка ----------
+let propInstallMode=false;const installedProps=new Set();
 const BUILD=[['VTX',()=>{G.vtx.position.set(-3,1.5,0);look([-3,0,28]);}],['Камеру',()=>G.camera.position.set(-3,.9,-4.6)],
- ['Антенну',()=>G.antenna.position.set(-3,2,3)],['Пропеллеры',()=>{G.props.position.set(-3,1.2,0);G.props.scale.setScalar(1);}],['Аккумулятор',()=>G.battery.position.set(-3,-.25,4)]];
-const buildText=()=>$('build').textContent=step<BUILD.length?'УСТАНОВИТЬ: '+BUILD[step][0].toUpperCase():'ДРОН СОБРАН';
-$('build').onclick=()=>{if(step>=BUILD.length)return;wires.visible=false;hit.forEach(m=>m.visible=false);root.children.forEach(o=>{if(o.userData.pinLabel)o.visible=false;});BUILD[step++][1]();buildText();};
+ ['Антенну',()=>G.antenna.position.set(-3,2,3)],['Пропеллеры',()=>{propInstallMode=true;G.props.position.set(0,0,0);look([0,0,13]);}],['Аккумулятор',()=>G.battery.position.set(-3,-.25,4)]];
+const buildText=()=>$('build').textContent=propInstallMode?'УСТАНОВИ ПРОПЕЛЛЕРЫ: '+installedProps.size+'/4':step<BUILD.length?'УСТАНОВИТЬ: '+BUILD[step][0].toUpperCase():'ДРОН СОБРАН';
+function installPropeller(index){
+ if(!propInstallMode||installedProps.has(index))return;
+ const [x,z]=MOT[index],g=propItems[index];
+ g.position.set(CX+x,.78,z);g.scale.setScalar(1.45);installedProps.add(index);
+ if(installedProps.size===4){propInstallMode=false;step++;render('Все четыре пропеллера установлены.');}
+ buildText();
+}
+$('build').onclick=()=>{
+ if(step>=BUILD.length||propInstallMode)return;
+ wires.visible=false;hit.forEach(m=>m.visible=false);root.children.forEach(o=>{if(o.userData.pinLabel)o.visible=false;});
+ const currentBuild=BUILD[step];currentBuild[1]();
+ if(currentBuild[0]!=='Пропеллеры')step++;
+ buildText();
+};
 $('reset').onclick=()=>location.reload();
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down;const cv=renderer.domElement;
 cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
-cv.addEventListener('pointerup',e=>{if(step||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8)return;const r=cv.getBoundingClientRect();
+cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8)return;const r=cv.getBoundingClientRect();
  ptr.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);ray.setFromCamera(ptr,camera);
+ if(propInstallMode){
+  const motorHits=ray.intersectObjects(MOT.flatMap((_,i)=>G['m'+i].children),true);
+  if(motorHits.length){let o=motorHits[0].object;while(o&&!Number.isInteger(o.userData.motorIndex))o=o.parent;if(o)installPropeller(o.userData.motorIndex);}
+  return;
+ }
+ if(step)return;
  const p=ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-.15),new THREE.Vector3());if(!p)return;
  const [d,m]=hit.map(m=>[Math.hypot(m.position.x-p.x,m.position.z-p.z),m]).sort((a,b)=>a[0]-b[0])[0];if(d<.2)choose(m);});
 function resize(){const el=$('whoop-world'),w=el.clientWidth,h=el.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);controls.maxDistance=60;look(step?[-3,0,28]:[-1,0,40]);}
