@@ -31,14 +31,15 @@ const steel=mat('#9aa3a8',.85,.3),red=mat('#b92f27',.15,.45),blue=mat('#1f5fae',
 const bench=new THREE.Group();bench.scale.set(1.9,1,2);root.add(bench);
 // STL canopy: keep the STL Z axis vertical and place it fully on the clear tabletop.
 const canopyLoader=new STLLoader();
-canopyLoader.load('./fin_buter_0.8_22.4.stl', geometry=>{
+canopyLoader.load(`${import.meta.env.BASE_URL}models/fin_buter_0.8_22.4.stl`, geometry=>{
   geometry.computeVertexNormals();
   geometry.computeBoundingBox();
   const bb=geometry.boundingBox;
   const center=new THREE.Vector3(); bb.getCenter(center);
   const canopy=new THREE.Mesh(geometry,mat('#252a2d',.12,.42,{side:THREE.DoubleSide}));
   canopy.scale.setScalar(MM);
-  canopy.position.set(8.5-center.x*MM, -.18-bb.min.z*MM, -7-center.y*MM);
+  canopy.position.set(8.5-center.x*MM, -.18-bb.min.z*MM, -7+center.y*MM);
+  canopy.rotation.x=-Math.PI/2;
   canopy.castShadow=true;
   canopy.receiveShadow=true;
   root.add(canopy);
