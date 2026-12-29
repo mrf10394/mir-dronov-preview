@@ -94,7 +94,27 @@ MOT.forEach(([x,z],i)=>{
  // White contact pad only: no pre-connected motor or FC wires.
  box(root,.5,.18,.34,white,px,0,pz);
 });
-G.props=group(-15,3);MOT.forEach(([x,z])=>{const g=new THREE.Group();g.position.set(x,0,z);G.props.add(g);cyl(g,.3,.16,black,0,0,0);for(let i=0;i<3;i++){const b=add(g,new THREE.SphereGeometry(1,20,8),mat('#35c8d8',.1,.25,{transparent:true,opacity:.6}),Math.cos(i*2.094)*1.55,0,-Math.sin(i*2.094)*1.55);b.scale.set(1.55,.05,.6);b.rotation.y=i*2.094;}});G.props.scale.setScalar(.3);
+// Пропеллеры как отдельные комплектующие: 3 лопасти, аккуратная раскладка 2×2 на коврике
+const PROP_R=1.35,PROP_SPACING=PROP_R*3.4+.7,PROP_Y=-.16;
+G.props=group(4,-4.8);
+MOT.forEach(([x,z],i)=>{
+ const col=i%2,row=Math.floor(i/2);
+ const g=new THREE.Group();
+ g.position.set((col-.5)*PROP_SPACING,PROP_Y,(row-.5)*PROP_SPACING);
+ g.rotation.y=row===col?.2:-.2;
+ G.props.add(g);
+ cyl(g,.42,.14,black,0,0,0);
+ cyl(g,.18,.2,mat('#c8552e',.4,.4),0,.14,0);
+ const blade=mat('#35c8d8',.12,.3,{transparent:true,opacity:.72});
+ for(let k=0;k<3;k++){
+  const a=k*2.094+(row===col?0:1.05);
+  const b=add(g,new THREE.SphereGeometry(1,24,10),blade,Math.cos(a)*PROP_R*.82,0,-Math.sin(a)*PROP_R*.82);
+  b.scale.set(PROP_R*.85,.06,PROP_R*.34);
+  b.rotation.y=-a+Math.PI/2;
+  const tip=add(g,new THREE.SphereGeometry(1,16,10),blade,Math.cos(a)*PROP_R*.95,.06,-Math.sin(a)*PROP_R*.95);
+  tip.scale.set(.5,.07,.5);
+ }
+});
 // ---------- контакты ----------
 const pins={},hit=[];
 // [название, назначение, напряжение, сигнал, UART]
@@ -148,7 +168,7 @@ TASKS.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t[0
 const all=document.createElement('button');all.textContent='Весь стол';all.onclick=()=>look([-1,0,40]);$('views').append(all);
 // ---------- сборка ----------
 const BUILD=[['VTX',()=>{G.vtx.position.set(-3,1.5,0);look([-3,0,28]);}],['Камеру',()=>G.camera.position.set(-3,.9,-4.6)],
- ['Антенну',()=>G.antenna.position.set(-3,2,3)],['Пропеллеры',()=>{G.props.position.set(-3,1.2,0);G.props.scale.setScalar(1);}],['Аккумулятор',()=>G.battery.position.set(-3,-.25,4)]];
+ ['Антенну',()=>G.antenna.position.set(-3,2,3)],['Пропеллеры',()=>{G.props.position.set(4,0,-4.8);look([1,-3,28]);}],['Аккумулятор',()=>G.battery.position.set(-3,-.25,4)]];
 const buildText=()=>$('build').textContent=step<BUILD.length?'УСТАНОВИТЬ: '+BUILD[step][0].toUpperCase():'ДРОН СОБРАН';
 $('build').onclick=()=>{if(step>=BUILD.length)return;wires.visible=false;hit.forEach(m=>m.visible=false);root.children.forEach(o=>{if(o.userData.pinLabel)o.visible=false;});BUILD[step++][1]();buildText();};
 $('reset').onclick=()=>location.reload();
