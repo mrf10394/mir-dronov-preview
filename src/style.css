@@ -11,3 +11,51 @@
 .flight-overlay{position:absolute;z-index:9;inset:0;display:none;place-items:center;background:#03080bdc;backdrop-filter:blur(9px)}.flight-overlay.show{display:grid}.flight-card{width:min(420px,calc(100% - 34px));padding:25px;border:1px solid #3d766d;border-radius:15px;background:linear-gradient(145deg,#172b30,#0c171c);box-shadow:0 25px 90px #000b}.flight-card h2{font-size:27px;margin:5px 0 9px}.flight-card p{color:#a7b9ba;font-size:12px;line-height:1.65}.flight-card button{width:100%;padding:13px;border:0;border-radius:8px;background:var(--teal);color:#05201b;font-size:10px;font-weight:900;letter-spacing:.1em;margin-top:10px;cursor:pointer}
 @media(max-width:700px){.game-top{height:58px;padding:0 13px}.brand-mark{width:32px;height:32px}.brand b{font-size:10px}.brand small{font-size:7px}.top-center{display:none}.mission{left:14px;top:73px;max-width:215px}.mission b{font-size:16px}.mission small{font-size:9px;max-width:190px}.status-hud{right:12px;top:73px;width:116px;padding:9px}.status-hud>div:first-child b{font-size:11px}.hud-line{margin-top:5px}.hud-line b{font-size:9px}.world-label{top:48%;font-size:7px;max-width:90%;overflow:hidden;text-overflow:ellipsis}.interaction{bottom:193px;font-size:7px;padding:8px 10px;max-width:90%;overflow:hidden;text-overflow:ellipsis}.inventory{bottom:23px;padding:10px 11px 9px}.inventory-head b{font-size:11px}.inventory-head>span{font-size:7px}.part-card{flex-basis:128px;min-height:57px;padding:7px}.part-icon{width:29px;height:29px;font-size:15px}.part-copy b{font-size:8px}.part-copy small{font-size:6px}.help-hud{bottom:6px;left:11px;right:11px;font-size:6px}.help-hud span:first-child{max-width:45%}.help-hud span:last-child{text-align:right;max-width:52%}}
 @media(max-height:620px) and (min-width:701px){.inventory{bottom:20px;padding-top:8px}.part-card{min-height:52px}.interaction{bottom:160px}.mission{top:78px}.status-hud{top:78px}}
+
+
+/* Readability pass: enlarge interface typography without changing layout or 3D scene. */
+.game-top a.reset-btn{font-size:11px!important;letter-spacing:.07em}
+.brand b{font-size:14px}
+.brand small{font-size:10px}
+.top-center{font-size:10px}
+.mission-tag{font-size:10px}
+.mission b{font-size:24px}
+.mission small{font-size:13px}
+.status-hud small,.hud-line span{font-size:9px}
+.status-hud>div:first-child b{font-size:16px}
+.hud-line b{font-size:13px}
+.world-label{font-size:10px;padding:10px 14px}
+.interaction{font-size:10px;padding:12px 17px}
+.inventory-head small{font-size:9px}
+.inventory-head b{font-size:16px}
+.inventory-head>span{font-size:10px}
+.part-card{flex-basis:160px;min-height:70px;padding:9px 11px}
+.part-icon{width:38px;height:38px;font-size:19px}
+.part-copy b{font-size:11px}
+.part-copy small{font-size:9px}
+.part-state{font-size:11px}
+.help-hud{font-size:9px}
+.toast{font-size:12px}
+.flight-card p{font-size:14px}
+.flight-card button{font-size:12px}
+@media(max-width:700px){
+ .brand b{font-size:11px}
+ .brand small{font-size:8px}
+ .mission-tag{font-size:9px}
+ .mission b{font-size:18px}
+ .mission small{font-size:11px}
+ .status-hud small,.hud-line span{font-size:8px}
+ .status-hud>div:first-child b{font-size:12px}
+ .hud-line b{font-size:10px}
+ .world-label{font-size:8px}
+ .interaction{font-size:8px}
+ .inventory-head small{font-size:8px}
+ .inventory-head b{font-size:13px}
+ .inventory-head>span{font-size:8px}
+ .part-card{flex-basis:142px;min-height:64px}
+ .part-icon{width:32px;height:32px;font-size:16px}
+ .part-copy b{font-size:9px}
+ .part-copy small{font-size:7px}
+ .part-state{font-size:10px}
+ .help-hud{font-size:7px}
+}
