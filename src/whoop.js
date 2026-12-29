@@ -4,7 +4,6 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import './whoop.css';
 import matrixUrl from './matrix.png';
 import vtxUrl from './vtx.png';
-import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 
 const $=id=>document.getElementById(id);
 const scene=new THREE.Scene();scene.background=new THREE.Color('#0b1115');
@@ -30,21 +29,33 @@ const steel=mat('#9aa3a8',.85,.3),red=mat('#b92f27',.15,.45),blue=mat('#1f5fae',
 
 const bench=new THREE.Group();bench.scale.set(1.9,1,2);root.add(bench);
 // STL canopy: keep the STL Z axis vertical and place it fully on the clear tabletop.
-const canopyLoader=new STLLoader();
-canopyLoader.load(`${import.meta.env.BASE_URL}models/fin_buter_0.8_22.4.stl`, geometry=>{
-  geometry.computeVertexNormals();
-  geometry.computeBoundingBox();
-  const bb=geometry.boundingBox;
-  const center=new THREE.Vector3(); bb.getCenter(center);
-  const canopy=new THREE.Mesh(geometry,mat('#252a2d',.12,.42,{side:THREE.DoubleSide}));
-  canopy.scale.setScalar(MM);
-  canopy.position.set(8.5-center.x*MM, -.18-bb.min.z*MM, -7+center.y*MM);
-  canopy.rotation.x=-Math.PI/2;
-  canopy.castShadow=true;
-  canopy.receiveShadow=true;
-  root.add(canopy);
-  console.info('STL canopy loaded',bb.min.toArray(),bb.max.toArray());
-}, undefined, err=>console.error('Не удалось загрузить STL канопы',err));
+// ASCII STL: fetch as text and build geometry explicitly (Three STLLoader misdetects this file).
+fetch(`${import.meta.env.BASE_URL}models/fin_buter_0.8_22.4.stl`)
+  .then(response=>{if(!response.ok)throw new Error(`HTTP ${response.status}`);return response.text();})
+  .then(stlText=>{
+    const positions=[];
+    const vertexPattern=/vertex\\s+([-+0-9.eE]+)\\s+([-+0-9.eE]+)\\s+([-+0-9.eE]+)/g;
+    let match;
+    while((match=vertexPattern.exec(stlText))!==null){
+      positions.push(Number(match[1]),Number(match[2]),Number(match[3]));
+    }
+    if(!positions.length||positions.length%9!==0)throw new Error('Некорректный ASCII STL: вершины не найдены');
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+    geometry.computeVertexNormals();
+    geometry.computeBoundingBox();
+    const bb=geometry.boundingBox;
+    const center=new THREE.Vector3(); bb.getCenter(center);
+    const canopy=new THREE.Mesh(geometry,mat('#252a2d',.12,.42,{side:THREE.DoubleSide}));
+    canopy.scale.setScalar(MM);
+    canopy.position.set(8.5-center.x*MM, -.18-bb.min.z*MM, -7+center.y*MM);
+    canopy.rotation.x=-Math.PI/2;
+    canopy.castShadow=true;
+    canopy.receiveShadow=true;
+    root.add(canopy);
+    console.info('ASCII STL canopy loaded',positions.length/9,'triangles');
+  })
+  .catch(err=>console.error('Не удалось загрузить STL канопы',err));
 box(bench,20,.5,12.5,wood,0,-.55,0);box(bench,13.5,.12,10.4,mat('#1f5c63',0,.85),.8,-.24,0);
 box(bench,1.8,.8,1.4,blue,-8.6,.1,-4.6);cyl(bench,.18,.08,black,-8.2,.55,-4.6);tube(bench,[[-7.8,.2,-4.4],[-6.8,.1,-3.9],[-7.4,.0,-3.2]],'#222222',.05);
 tube(bench,[[-7.4,0,-3.2],[-6.2,0,-3.5]],'#c9ced2',.06);tube(bench,[[-7.9,0,-3.1],[-7.4,0,-3.2]],'#1f5fae',.13);
