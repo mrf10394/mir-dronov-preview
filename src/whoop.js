@@ -26,54 +26,7 @@ function pad(parent,x,z,w=.13,d=.18){box(parent,w,.025,d,gold,x,.03,z);}
 const add=(p,geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o;};
 function tube(p,pts,color,r=.05){return add(p,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(q=>new THREE.Vector3(...q))),40,r,8),mat(color,.1,.45),0,0,0);}
 const steel=mat('#9aa3a8',.85,.3),red=mat('#b92f27',.15,.45),blue=mat('#1f5fae',.15,.45),wood=mat('#6b5138',.05,.7);
-
-const bench=new THREE.Group();bench.scale.set(1.9,1,2);root.add(bench);
-// Approximate 3D Whoop canopy model on the clear right-front area of the workbench.
-{
-  const canopy=new THREE.Group();
-  canopy.position.set(8.5,-.18,-7);
-  root.add(canopy);
-  const shellMat=mat('#30383a',.28,.3,{side:THREE.DoubleSide});
-  const trimMat=mat('#d7b65a',.72,.28);
-  const lensMat=mat('#080d12',.65,.12);
-  // Tapered aerodynamic shell, raised from its flat mounting rim.
-  const outline=new THREE.Shape();
-  outline.moveTo(-2.8,-1.55);
-  outline.quadraticCurveTo(-3.05,-1.35,-2.85,-.95);
-  outline.lineTo(-1.85,1.15);
-  outline.quadraticCurveTo(-1.35,2.0,0,2.05);
-  outline.quadraticCurveTo(1.35,2.0,1.85,1.15);
-  outline.lineTo(2.85,-.95);
-  outline.quadraticCurveTo(3.05,-1.35,2.8,-1.55);
-  outline.quadraticCurveTo(0,-2.15,-2.8,-1.55);
-  const bodyGeo=new THREE.ExtrudeGeometry(outline,{depth:1.55,steps:1,bevelEnabled:true,bevelSegments:3,bevelSize:.18,bevelThickness:.18,curveSegments:12});
-  bodyGeo.computeVertexNormals();
-  const body=new THREE.Mesh(bodyGeo,shellMat);
-  body.rotation.x=-Math.PI/2;
-  body.position.y=.12;
-  body.castShadow=true;body.receiveShadow=true;canopy.add(body);
-  // Lower mounting lip and two rear mounting holes.
-  const lip=new THREE.Mesh(new THREE.ShapeGeometry(outline),mat('#171d20',.2,.48));
-  lip.rotation.x=-Math.PI/2;lip.position.y=.10;canopy.add(lip);
-  for(const x of [-2.15,2.15]){
-    const hole=new THREE.Mesh(new THREE.TorusGeometry(.22,.055,8,24),trimMat);
-    hole.rotation.x=-Math.PI/2;hole.position.set(x,.16,-1.25);canopy.add(hole);
-  }
-  // Forward camera aperture, lens and small protective brow.
-  const lens=new THREE.Mesh(new THREE.CylinderGeometry(.68,.68,.18,32),lensMat);
-  lens.rotation.x=Math.PI/2;lens.position.set(0,.92,-1.82);canopy.add(lens);
-  const rim=new THREE.Mesh(new THREE.TorusGeometry(.68,.10,10,32),trimMat);
-  rim.rotation.x=Math.PI/2;rim.position.set(0,.92,-1.92);canopy.add(rim);
-  const brow=new THREE.Mesh(new THREE.BoxGeometry(1.85,.22,.38),shellMat);
-  brow.position.set(0,1.58,-1.58);brow.rotation.x=-.18;canopy.add(brow);
-  // Side ribs make the canopy silhouette readable from the top view.
-  for(const side of [-1,1]){
-    const rib=new THREE.Mesh(new THREE.BoxGeometry(.22,.7,2.5),mat('#202729',.25,.36));
-    rib.position.set(side*2.35,.72,-.05);rib.rotation.x=-.12;canopy.add(rib);
-  }
-  label(canopy,'WHOOP',0,1.95,-.2,.34,'#e7d7a4');
-}
-box(bench,20,.5,12.5,wood,0,-.55,0);box(bench,13.5,.12,10.4,mat('#1f5c63',0,.85),.8,-.24,0);
+const bench=new THREE.Group();bench.scale.set(1.9,1,2);root.add(bench);box(bench,20,.5,12.5,wood,0,-.55,0);box(bench,13.5,.12,10.4,mat('#1f5c63',0,.85),.8,-.24,0);
 box(bench,1.8,.8,1.4,blue,-8.6,.1,-4.6);cyl(bench,.18,.08,black,-8.2,.55,-4.6);tube(bench,[[-7.8,.2,-4.4],[-6.8,.1,-3.9],[-7.4,.0,-3.2]],'#222222',.05);
 tube(bench,[[-7.4,0,-3.2],[-6.2,0,-3.5]],'#c9ced2',.06);tube(bench,[[-7.9,0,-3.1],[-7.4,0,-3.2]],'#1f5fae',.13);
 for(const s of [-.14,.14])tube(bench,[[-5.6,0,5.3+s],[-4.6,.05,5.3+s],[-3.7,0,5.3]],'#c9ced2',.045);
