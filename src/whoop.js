@@ -6,8 +6,8 @@ import './whoop.css';
 const $=id=>document.getElementById(id);
 const scene=new THREE.Scene();scene.background=new THREE.Color('#0b1115');
 const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,100);camera.position.set(6.8,7.4,9.8);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.shadowMap.enabled=true;$('whoop-world').appendChild(renderer.domElement);
-const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,.3,0);controls.minDistance=3.5;controls.maxDistance=18;
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.shadowMap.enabled=true;$('whoop-world').appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,0,.3);controls.maxPolarAngle=1.35;controls.minDistance=3.5;controls.maxDistance=18;
 const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;
 scene.add(new THREE.HemisphereLight(0xc8e3ee,0x263039,2));
 const key=new THREE.DirectionalLight(0xffffff,3.2);key.position.set(-5,9,6);key.castShadow=true;scene.add(key);
@@ -15,7 +15,6 @@ const fill=new THREE.DirectionalLight(0x54aeb5,1.3);fill.position.set(6,4,-5);sc
 const mat=(c,m=.25,r=.45,o={})=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r,...o});
 const pcb=mat('#111719',.22,.55),black=mat('#080b0d',.3,.35),gold=mat('#d5a94f',.82,.26),silver=mat('#c4cbd0',.85,.22),white=mat('#e6e1d3',.1,.55),chip=mat('#171b1f',.35,.3),darkChip=mat('#080a0c',.4,.32);
 const root=new THREE.Group();scene.add(root);
-const parts={};
 function box(parent,w,h,d,m,x,y,z,bevel=0){const g=bevel?new THREE.BoxGeometry(w,h,d):new THREE.BoxGeometry(w,h,d);const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
 function cyl(parent,r,h,m,x,y,z,seg=32){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o;}
 function label(parent,str,x,y,z,size=.11,color='#dce7e5'){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle=color;g.font='bold 54px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(str,256,64);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const o=new THREE.Mesh(new THREE.PlaneGeometry(size*5,size*1.25),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,side:THREE.DoubleSide}));o.rotation.x=-Math.PI/2;o.position.set(x,y,z);parent.add(o);return o;}
@@ -41,72 +40,84 @@ function makeMatrixSide(back=false){
   box(g,.22,.18,.23,black,0,.17,1.47);box(g,.15,.07,.1,gold,0,.28,1.47);
   for(let i=0;i<3;i++){pad(g,-.75+i*.15,1.1,.09,.13);}
   label(g,'BETAFPV',0,.11,.57,.09,'#d7e4df');
- }else{
-  // reverse side: MCU and distributed ESC drivers/components as on product reference
-  box(g,.7,.12,.7,chip,0,.12,.08);box(g,.5,.04,.52,darkChip,0,.2,.08);
-  box(g,.42,.1,.5,darkChip,0,.11,-.95);box(g,.18,.08,.23,silver,0,.18,-1.24);
-  for(const x of [-1.12,1.12])for(const z of [-.32,.32]){box(g,.36,.1,.34,darkChip,x,.12,z);for(let i=0;i<4;i++)pad(g,x-.13+i*.085,z+.22,.045,.05);}
-  // six pin connector on lower arm
-  box(g,.52,.18,.32,white,0,.17,.98);for(let i=0;i<6;i++)box(g,.045,.045,.13,gold,-.21+i*.084,.27,.98);
-  label(g,'MATRIX 1S',0,.1,.48,.09,'#d7e4df');
  }
  // SMD arrays around all arms
  let smdIndex=0;for(let x=-1.42;x<=1.43;x+=.16){if(Math.abs(x)<.38)continue;for(const z of [-.43,.43]){box(g,.075,.035,.045,x,.065,z,smdIndex++%2?gold:silver);}}
  g.userData={kind:'matrix',back};return g;
 }
-parts.matrix=new THREE.Group();parts.matrix.add(makeMatrixSide(false));const backSide=makeMatrixSide(true);backSide.position.y=-.09;backSide.rotation.x=Math.PI;parts.matrix.add(backSide);root.add(parts.matrix);
-function makeVtx(){
- const g=new THREE.Group();box(g,1.52,.12,1.52,pcb,0,0,0);
- // four 25.5mm soft-mount holes and black grommet rings
- for(const x of [-.6,.6])for(const z of [-.6,.6]){const r=new THREE.Mesh(new THREE.TorusGeometry(.105,.035,10,28),black);r.rotation.x=Math.PI/2;r.position.set(x,.08,z);g.add(r);cyl(g,.06,.04,gold,x,.075,z);}
- // two main ICs and RF shielding blocks
- box(g,.52,.13,.58,darkChip,-.35,.1,-.28);box(g,.48,.13,.58,darkChip,.34,.1,-.28);box(g,.44,.1,.38,chip,-.32,.1,.38);box(g,.3,.1,.26,chip,.32,.1,.4);
- for(let i=0;i<5;i++){pad(g,-.56+i*.13,-.68,.07,.07);pad(g,-.56+i*.13,.68,.07,.07);}
- // edge connectors, U.FL antenna socket, tiny cable ports
- box(g,.42,.13,.2,white,-.52,.1,.69);box(g,.34,.1,.16,white,.52,.1,.69);
- cyl(g,.085,.08,gold,.64,.14,-.59);cyl(g,.045,.04,silver,.64,.19,-.59);
- label(g,'HDZERO',0,.12,.02,.1,'#a9b5b4');label(g,'ECO',0,.12,.22,.09,'#a9b5b4');
- g.userData={kind:'vtx'};return g;
+// ---------- стол ----------
+const add=(p,geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o;};
+function tube(p,pts,color,r=.05){return add(p,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(q=>new THREE.Vector3(...q))),40,r,8),mat(color,.1,.45),0,0,0);}
+const steel=mat('#9aa3a8',.85,.3),red=mat('#b92f27',.15,.45),blue=mat('#1f5fae',.15,.45),wood=mat('#6b5138',.05,.7);
+box(root,20,.5,12.5,wood,0,-.55,0);box(root,13.5,.12,10.4,mat('#1f5c63',0,.85),.8,-.24,0);
+box(root,1.8,.8,1.4,blue,-8.6,.1,-4.6);cyl(root,.18,.08,black,-8.2,.55,-4.6);tube(root,[[-7.8,.2,-4.4],[-6.8,.1,-3.9],[-7.4,.0,-3.2]],'#222222',.05);
+tube(root,[[-7.4,0,-3.2],[-6.2,0,-3.5]],'#c9ced2',.06);tube(root,[[-7.9,0,-3.1],[-7.4,0,-3.2]],'#1f5fae',.13);
+for(const s of [-.14,.14])tube(root,[[-5.6,0,4.6+s],[-4.6,.05,4.6+s],[-3.7,0,4.6]],'#c9ced2',.045);
+for(const [s,c] of [[-.3,'#b92f27'],[.3,'#b92f27']]){tube(root,[[-7.8,0,4.7+s],[-7,0,4.7]],c,.11);tube(root,[[-7,0,4.7],[-6.4,0,4.7-s*.4]],'#9aa3a8',.07);}
+[['#b92f27',5.1],['#1f5fae',5.6]].forEach(([c,z])=>{tube(root,[[5.6,0,z],[6.8,0,z]],c,.14);tube(root,[[6.8,0,z],[8,0,z]],'#c9ced2',.045);});
+for(let i=0;i<6;i++){const x=7.8+(i%2)*1.2,z=-5+Math.floor(i/2)*1.1;box(root,1.1,.45,1,mat('#2c3940',.2,.6),x,-.08,z);for(let k=0;k<4;k++)cyl(root,.07,.3,steel,x-.3+k*.2,.2,z+(k%2)*.2,8);}
+// ---------- компоненты ----------
+const group=(x,z,y=0)=>{const g=new THREE.Group();g.position.set(x,y,z);root.add(g);return g;};
+const G={};
+G.matrix=group(0,0);G.matrix.add(makeMatrixSide(false));
+G.vtx=group(5.2,0);box(G.vtx,1.6,.12,1.6,pcb,0,0,0);box(G.vtx,.6,.14,.6,chip,-.15,.12,-.1);box(G.vtx,.42,.1,.34,silver,.35,.11,.35);cyl(G.vtx,.1,.12,gold,.55,.12,-.4);label(G.vtx,'HDZERO ECO',0,.2,.52,.3);
+G.camera=group(5.3,-3.9);box(G.camera,1,.85,.7,black,0,.3,0);const lens=cyl(G.camera,.4,.45,black,0,.3,-.55);lens.rotation.x=Math.PI/2;add(G.camera,new THREE.SphereGeometry(.28,28,16),mat('#173a55',.9,.05),0,.3,-.75).scale.z=.4;label(G.camera,'HDZERO',0,.74,0,.24);
+G.antenna=group(8,0);cyl(G.antenna,.12,.14,gold,-.4,.05,0);tube(G.antenna,[[-.4,.08,0],[0,.1,0],[.3,.1,0]],'#111111',.06);tube(G.antenna,[[.3,.1,-.9],[.3,.1,.9]],'#dddddd',.055);
+G.battery=group(0,4.6);box(G.battery,2,.5,.85,mat('#c7a11d',.2,.5),0,.15,0);label(G.battery,'1S LiPo · BT2.0',0,.42,0,.34,'#101010');
+const MOT=[[3.3,3],[3.3,-3],[-3.3,3],[-3.3,-3]];
+MOT.forEach(([x,z],i)=>{const g=G['m'+i]=group(x,z);cyl(g,.45,.4,black,0,.1,0);cyl(g,.36,.1,steel,0,.35,0);cyl(g,.07,.3,silver,0,.5,0,10);label(g,'0802 · M'+(i+1),0,0,.75,.32);});
+G.frame=group(-6.8,-.9);for(const [x,z] of MOT){const r=add(G.frame,new THREE.TorusGeometry(1.45,.13,12,64),mat('#20262a',.2,.5),Math.sign(x)*1.7,0,Math.sign(z)*1.7);r.rotation.x=Math.PI/2;tube(G.frame,[[0,0,0],[Math.sign(x)*1.7,0,Math.sign(z)*1.7]],'#20262a',.14);}G.frame.scale.setScalar(.42);
+G.props=group(-6.8,2.4);MOT.forEach(([x,z])=>{const g=new THREE.Group();g.position.set(Math.sign(x)*1.7,0,Math.sign(z)*1.7);G.props.add(g);cyl(g,.18,.14,black,0,0,0);for(let i=0;i<3;i++){const b=add(g,new THREE.SphereGeometry(.6,16,8),mat('#35c8d8',.1,.25,{transparent:true,opacity:.75}),Math.cos(i*2.094)*.65,0,-Math.sin(i*2.094)*.65);b.scale.set(1,.05,.3);b.rotation.y=i*2.094;}});G.props.scale.setScalar(.42);
+// ---------- контакты ----------
+const pins={},hit=[];
+function pin(id,text,x,z){const m=add(root,new THREE.BoxGeometry(.3,.1,.3),gold.clone(),x,.12,z);m.userData={id,text};pins[id]=m;hit.push(m);label(root,text,x,.2,z+.33,.27,'#ffffff').userData.pinLabel=true;}
+['5V','GND','TX4','RX4'].forEach((n,i)=>{pin('mx.'+n,n,2.35,-.9+i*.6);pin('vt.'+n,['VCC','GND','RX','TX'][i],3.9,-.9+i*.6);});
+['c5V','cGND','CAM','OSD'].forEach((n,i)=>{const t=['5V','GND','CAM','OSD'][i],x=4.45+i*.55;pin('vt.'+n,t,x,-1.35);pin('cam.'+n,t,x,-2.75);});
+[[1.55,0],[0,-1.65],[0,1.65],[-1.55,0]].forEach(([x,z],i)=>{const [a,b]=MOT[i];pin('mx.M'+(i+1),'M'+(i+1),x,z);pin('mot.M'+(i+1),'мотор '+(i+1),a-Math.sign(a)*.85,b-Math.sign(b)*.3);});
+pin('mx.BT','BT2.0',0,2.45);pin('bat.BT','BT2.0',0,3.65);pin('vt.ANT','U.FL',6.45,0);pin('ant.UFL','U.FL',7.15,0);
+label(root,'HD-разъём (увеличен)',2.35,.1,-1.45,.34);label(root,'MATRIX 1S',-.9,.1,1.9,.34);
+// ---------- задания ----------
+const TASKS=[['Моторы → Matrix',[1,2,3,4].map(n=>['mot.M'+n,'mx.M'+n,['#222222','#222222','#222222']])],
+ ['Matrix → VTX',[['mx.5V','vt.5V',['#e53528']],['mx.GND','vt.GND',['#111111']],['mx.TX4','vt.RX4',['#e8c21c']],['mx.RX4','vt.TX4',['#eeeeee']]]],
+ ['Камера → VTX',[['cam.c5V','vt.c5V',['#e53528']],['cam.cGND','vt.cGND',['#111111']],['cam.CAM','vt.CAM',['#e8c21c']],['cam.OSD','vt.OSD',['#eeeeee']]]],
+ ['Антенна',[['ant.UFL','vt.ANT',['#1b1b1b']]]],['Аккумулятор',[['bat.BT','mx.BT',['#e53528','#111111']]]]];
+const links=TASKS.flatMap(t=>t[1]),done=new Set(),wires=group(0,0);
+let first=null,step=0;
+const NAME={mx:'Matrix',vt:'VTX',cam:'камера',mot:'мотор',bat:'аккумулятор',ant:'антенна'};
+const full=id=>NAME[id.split('.')[0]]+' «'+pins[id].userData.text+'»';
+const next=()=>links.find(l=>!done.has(l));
+function paint(){hit.forEach(m=>{m.material.emissive.set('#000000');});const l=next();if(l)pins[l[0]].material.emissive.set('#12b89a');if(first)first.material.emissive.set('#e0308a');}
+function render(msg=''){
+ paint();const l=next(),task=l&&TASKS.find(t=>t[1].includes(l));
+ $('task').innerHTML=l?`<h2>${task[0]}</h2><p>Соедини <b>${full(l[0])}</b> (светится) с нужным контактом.</p>`:'<h2>Электрика готова</h2><p>Теперь устанавливай детали на раму.</p>';
+ $('msg').innerHTML=msg;$('count').textContent=`Соединений: ${done.size} из ${links.length}`;$('build').disabled=!!l;
 }
-parts.vtx=makeVtx();parts.camera=new THREE.Group();
-box(parts.camera,.64,.58,.62,black,0,0,0);box(parts.camera,.53,.42,.52,chip,0,.03,.05);const lens=cyl(parts.camera,.29,.45,black,0,.03,.4,48);lens.rotation.x=Math.PI/2;
-const glass=new THREE.Mesh(new THREE.CircleGeometry(.22,40),mat('#183b4b',.8,.08,{metalness:.7,emissive:'#071b27',emissiveIntensity:.5}));glass.position.set(0,.03,.635);parts.camera.add(glass);
-for(const x of [-.22,.22])box(parts.camera,.06,.65,.05,silver,x,0,-.08);
-parts.camera.userData={kind:'camera'}; 
-parts.antenna=new THREE.Group();cyl(parts.antenna,.045,.08,gold,0,0,0);const whip=cyl(parts.antenna,.018,.8,mat('#e4e6e3',.1,.7),0,.4,0);whip.rotation.x=.18;
-parts.grommets=new THREE.Group();for(const x of [-.6,.6])for(const z of [-.6,.6]){const o=new THREE.Mesh(new THREE.TorusGeometry(.12,.06,10,24),mat('#252a2d',.05,.8));o.rotation.x=Math.PI/2;o.position.set(x,0,z);parts.grommets.add(o);}
-parts.cable=new THREE.Group();
-function tube(parent,pts,color,r=.025){const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));const m=new THREE.Mesh(new THREE.TubeGeometry(curve,36,r,8),mat(color,.15,.5));parent.add(m);return m;}
-tube(parts.cable,[[-.2,0,0],[-.25,.18,.22],[0,.24,.42],[.25,.18,.62],[.2,0,.82]],'#c5b74c',.025);
-parts.motorSet=new THREE.Group();for(const [x,z] of [[-1.3,-1.3],[1.3,-1.3],[-1.3,1.3],[1.3,1.3]]){cyl(parts.motorSet,.22,.24,black,x,.12,z,36);cyl(parts.motorSet,.15,.08,silver,x,.28,z,36);label(parts.motorSet,'0802',x,.34,z,.055,'#bfc9c8');}
-parts.frame=new THREE.Group();const ring=new THREE.Mesh(new THREE.TorusGeometry(1.78,.14,16,96),mat('#242b30',.35,.48));ring.rotation.x=Math.PI/2;parts.frame.add(ring);for(let i=0;i<4;i++){const a=i*Math.PI/2;const arm=box(parts.frame,.34,.2,1.05,mat('#22292e',.25,.5),Math.cos(a)*.95,.0,Math.sin(a)*.95);arm.rotation.y=-a;}
-parts.props=new THREE.Group();for(const [x,z] of [[-1.3,-1.3],[1.3,-1.3],[-1.3,1.3],[1.3,1.3]]){const hub=cyl(parts.props,.08,.1,silver,x,.38,z,20);for(let i=0;i<3;i++){const b=box(parts.props,.08,.025,.5,mat('#242a2d',.2,.35),x+Math.cos(i*2.094)*.18,.4,z+Math.sin(i*2.094)*.18);b.rotation.y=i*2.094;}}
-parts.battery=new THREE.Group();box(parts.battery,.54,.32,1.05,mat('#20252a',.2,.6),0,.17,0);label(parts.battery,'1S BT2.0',0,.35,0,.08);
-const itemData=[
- ['matrix','BETAFPV Matrix 1S 3IN1 HD','Контроллер + ESC 12A + встроенный ELRS 2.4 GHz. Крестовая плата с четырьмя моторными разъёмами.',['25,5 × 25,5 мм','1S','STM32G473','12A ESC']],
- ['vtx','HDZero Eco VTX','Цифровой видеопередатчик HDZero Eco. Отдельная квадратная плата с четырьмя мягкими креплениями, U.FL и разъёмами камеры/питания.',['32,5 × 32,5 мм','4,5 г','1S–3S','25 / 200 mW']],
- ['camera','HDZero Eco Camera','Миниатюрная HD-камера с объективом. Кабель камеры подключается к Eco VTX.',['14 × 16 × 13 мм','1/3” CMOS','150° диагональ','1,6–1,8 г']],
- ['grommets','Мягкие втулки M2','Четыре демпфирующие втулки для мягкого крепления VTX.',['4 шт.','M2 soft mount']],
- ['antenna','Дипольная антенна','Лёгкая дипольная антенна с разъёмом U.FL.',['5,8 GHz','0,2 г']],
- ['cable','Кабель камеры','Композитный HD-кабель между камерой и Eco VTX.',['5V','GND','CAM','OSD']],
- ['motors','Моторы 0802','Четыре бесколлекторных мотора для лёгкого 1S Whoop.',['4 шт.','JST1.25']],
- ['frame','Рама Whoop','Защитный кольцевой корпус для четырёх пропеллеров.',['65–75 мм','duct frame']],
- ['props','Пропеллеры','Трёхлопастные пропеллеры для микроквадрокоптера.',['4 шт.','3 лопасти']],
- ['battery','Аккумулятор 1S','Одноэлементный аккумулятор с разъёмом BT2.0.',['1S LiPo','BT2.0']]
-];
-let selected='matrix',back=false,assembled=false;
-const positions={matrix:[0,0,0],vtx:[0,2.1,0],camera:[0,2.1,2.2],grommets:[0,2.2,-2],antenna:[2,2,0],cable:[-2,2,0],motors:[-2.2,0,0],frame:[0,-.5,0],props:[2.2,0,0],battery:[0,-2.1,0]};
-const objects={matrix:parts.matrix,vtx:parts.vtx,camera:parts.camera,grommets:parts.grommets,antenna:parts.antenna,cable:parts.cable,motors:parts.motorSet,frame:parts.frame,props:parts.props,battery:parts.battery};
-for(const [id,obj] of Object.entries(objects)){obj.position.set(...positions[id]);root.add(obj);}
-function setSelection(id){
- selected=id;const d=itemData.find(x=>x[0]===id);$('part-tag').textContent='КОМПОНЕНТ '+String(itemData.findIndex(x=>x[0]===id)+1).padStart(2,'0');$('part-title').textContent=d[1];$('part-copy').textContent=d[2];$('part-specs').innerHTML=d[3].map(x=>'<span>'+x+'</span>').join('');
- [...$('whoop-part-list').children].forEach(b=>b.classList.toggle('active',b.dataset.id===id));
- for(const [k,o] of Object.entries(objects)){const p=assembled?[0,0,0]:positions[k];o.position.lerp(new THREE.Vector3(...p),.0);o.traverse(n=>{if(n.isMesh&&n.material&&n.material.emissive)n.material.emissive.set(k===id?'#143b36':'#000000');});}
+function connect(l){
+ const a=pins[l[0]].position,b=pins[l[1]].position;
+ l[2].forEach((c,i)=>{const o=(i-(l[2].length-1)/2)*.12;tube(wires,[[a.x+o,.15,a.z],[(a.x*3+b.x)/4+o,.55,(a.z*3+b.z)/4+o],[(a.x+b.x*3)/4+o,.55,(a.z+b.z*3)/4+o],[b.x+o,.15,b.z]],c,.045);});
 }
-itemData.forEach(([id,name],i)=>{const b=document.createElement('button');b.textContent=name;b.dataset.id=id;b.onclick=()=>{assembled=false;for(const [k,o] of Object.entries(objects))o.position.set(...positions[k]);setSelection(id);};$('whoop-part-list').append(b);});
-$('side-toggle').onclick=()=>{back=!back;const obj=parts.matrix;obj.children[1].visible=back;obj.children[0].visible=!back;$('side-toggle').textContent=back?'ЛИЦЕВАЯ СТОРОНА':'ОБОРОТНАЯ СТОРОНА';};
-$('assemble-toggle').onclick=()=>{assembled=!assembled;const layout=assembled?{matrix:[0,.48,0],vtx:[0,.68,0],camera:[0,.65,1.35],grommets:[0,.58,0],antenna:[.85,.85,-.35],cable:[0,.78,.65],motors:[0,.2,0],frame:[0,0,0],props:[0,.62,0],battery:[0,-.35,-1.2]}:positions;for(const [k,o] of Object.entries(objects))o.position.set(...layout[k]);$('assemble-toggle').textContent=assembled?'РАЗОБРАТЬ':'ПОКАЗАТЬ СБОРКУ';};
-setSelection('matrix');
-const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();renderer.domElement.addEventListener('pointerup',e=>{ptr.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(ptr,camera);const hits=ray.intersectObjects(root.children,true);if(hits.length){const p=hits[0].object;for(const [id,o] of Object.entries(objects))if(o===p||o.getObjectById(p.id)){setSelection(id);break;}}});
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+function choose(m){
+ if(!first){first=m;return render(`<p>Выбран: ${full(m.userData.id)}. Нажми второй контакт.</p>`);}
+ const a=first.userData.id,b=m.userData.id;first=null;if(a===b)return render();
+ const l=links.find(l=>(l[0]===a&&l[1]===b)||(l[0]===b&&l[1]===a));
+ if(l){if(!done.has(l)){done.add(l);connect(l);}return render('<p class="ok">Верно, провод подключён.</p>');}
+ const s=a+' '+b;
+ render(`<p class="bad">${s.includes('bat.')?'Аккумулятор подключают только в разъём BT2.0 платы. VTX и камера питаются от 5V.':/TX4.*vt\.TX4|RX4.*vt\.RX4/.test(s)?'TX соединяют с RX, а RX с TX.':/5V.*GND|GND.*5V/.test(s)?'Плюс на землю — короткое замыкание.':'Эти контакты не соединяются. Сверь назначение и подписи.'}</p>`);
+}
+// ---------- сборка ----------
+const BUILD=[['Раму в центр',()=>{G.frame.position.set(0,0,0);G.frame.scale.setScalar(1.3);}],
+ ['Четыре мотора',()=>MOT.forEach(([x,z],i)=>G['m'+i].position.set(Math.sign(x)*2.2,.1,Math.sign(z)*2.2))],
+ ['Matrix FC',()=>{G.matrix.position.y=.45;}],['VTX',()=>G.vtx.position.set(0,.85,.1)],['Камеру',()=>G.camera.position.set(0,.85,-1.3)],
+ ['Антенну',()=>G.antenna.position.set(.1,1.1,1.3)],['Пропеллеры',()=>{G.props.position.set(0,.85,0);G.props.scale.setScalar(1.3);}],['Аккумулятор',()=>{G.battery.position.set(0,-.05,0);}]];
+const buildText=()=>$('build').textContent=step<BUILD.length?'УСТАНОВИТЬ: '+BUILD[step][0].toUpperCase():'ДРОН СОБРАН';
+$('build').onclick=()=>{if(step>=BUILD.length)return;wires.visible=false;hit.forEach(m=>m.visible=false);root.children.forEach(o=>{if(o.userData.pinLabel)o.visible=false;});BUILD[step++][1]();buildText();};
+$('reset').onclick=()=>location.reload();
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down;const cv=renderer.domElement;
+cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+cv.addEventListener('pointerup',e=>{if(step||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8)return;const r=cv.getBoundingClientRect();
+ ptr.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);ray.setFromCamera(ptr,camera);
+ const p=ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-.15),new THREE.Vector3());if(!p)return;
+ const [d,m]=hit.map(m=>[Math.hypot(m.position.x-p.x,m.position.z-p.z),m]).sort((a,b)=>a[0]-b[0])[0];if(d<.3)choose(m);});
+function resize(){const el=$('whoop-world'),w=el.clientWidth,h=el.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);const k=Math.max(1,1.6/camera.aspect);camera.position.set(0,13.5*k,8.5*k);controls.maxDistance=40;controls.update();}
+addEventListener('resize',resize);resize();buildText();render();
 renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera);});
