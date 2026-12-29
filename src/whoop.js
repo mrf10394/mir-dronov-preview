@@ -28,9 +28,9 @@ const add=(p,geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);
 function tube(p,pts,color,r=.05){return add(p,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(q=>new THREE.Vector3(...q))),40,r,8),mat(color,.1,.45),0,0,0);}
 const steel=mat('#9aa3a8',.85,.3),red=mat('#b92f27',.15,.45),blue=mat('#1f5fae',.15,.45),wood=mat('#6b5138',.05,.7);
 const bench=new THREE.Group();bench.scale.set(1.9,1,2);root.add(bench);
-// Load the supplied binary STL canopy and place it on the free tabletop area.
+// Load the STL canopy from the repository root and place it on the free tabletop area.
 const canopyLoader=new STLLoader();
-fetch(`${import.meta.env.BASE_URL}models/fin_buter_0.8_22.4.stl`)
+fetch(`${import.meta.env.BASE_URL}fin_buter_0.8_22.4.stl`)
   .then(r=>{if(!r.ok)throw new Error('STL HTTP '+r.status);return r.arrayBuffer();})
   .then(buffer=>{
     const geometry=canopyLoader.parse(buffer);
