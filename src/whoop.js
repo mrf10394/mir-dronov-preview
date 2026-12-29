@@ -90,7 +90,7 @@ MOT.forEach(([x,z],i)=>{
  for(let k=0;k<8;k++)box(g,.22,.4,.1,black,Math.cos(k*.785)*.6,.13,Math.sin(k*.785)*.6).rotation.y=-k*.785+1.57;
  cyl(g,.76,.3,black,0,.45,0);cyl(g,.78,.07,redm,0,.62,0);cyl(g,.09,.6,silver,0,.9,0,12);
  label(g,'M'+(i+1),0,.03,Math.sign(z)*1.45,.7);
- const px=CX+x*.64,pz=z*.6;plug[i]=[px,pz];
+ const px=CX+x*.88,pz=z*.88;plug[i]=[px,pz];
  // White contact pad only: no pre-connected motor or FC wires.
  box(root,.5,.18,.34,white,px,0,pz);
 });
