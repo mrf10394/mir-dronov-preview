@@ -51,7 +51,7 @@ function makeMatrixSide(back=false){
   label(g,'MATRIX 1S',0,.1,.48,.09,'#d7e4df');
  }
  // SMD arrays around all arms
- for(let x=-1.42;x<=1.43;x+=.16){if(Math.abs(x)<.38)continue;for(const z of [-.43,.43])box(g,.075,.035,.045,x,.065,z,i%2?gold:silver);}
+ let smdIndex=0;for(let x=-1.42;x<=1.43;x+=.16){if(Math.abs(x)<.38)continue;for(const z of [-.43,.43]){box(g,.075,.035,.045,x,.065,z,smdIndex++%2?gold:silver);}}
  g.userData={kind:'matrix',back};return g;
 }
 parts.matrix=new THREE.Group();parts.matrix.add(makeMatrixSide(false));const backSide=makeMatrixSide(true);backSide.position.y=-.09;backSide.rotation.x=Math.PI;parts.matrix.add(backSide);root.add(parts.matrix);
