@@ -191,7 +191,7 @@ function panel(msg=''){
  [...tabs.children].forEach(b=>b.classList.toggle('on',b.textContent===current));}
 const info=d=>{const i=d.id.startsWith('fc.')&&INFO[d.n];return i?`<p><b>${d.n}</b>: ${i[0]}. ${i[1]}; ${i[2]}; ${i[3]}.</p>`:'';};
 // камера подлетает к нужной части стола, чтобы подписи были крупными
-const VIEW={'LED-лента':[0,-2.4,8],'LED на лучах':[0,0,11.5],'ELRS':[1.9,-.6,8.5],'Камера':[-1.9,-.7,8.5],'VTX':[2,.3,8.5],'Зуммер':[-1.9,.9,8],'ESC и моторы':[0,5.8,12],'Весь стол':[0,2.6,19]};
+const VIEW={'LED на лучах':[0,0,11.5],'ELRS':[1.9,-.6,8.5],'Камера':[0,-3.3,8.5],'VTX':[2,.3,8.5],'Зуммер':[-1.9,.9,8],'ESC и моторы':[0,5.8,12],'Весь стол':[0,2.6,19]};
 function look(name){const [x,z,dist]=VIEW[name],d=dist*Math.max(1,1.25/camera.aspect);controls.target.set(x,0,z);camera.position.set(x,d*.92,z+d*.4);controls.update();}
 function connect(f){
  const a=f.from.position,b=f.to.position,id=f.l[0],d=f.from.userData.n;
