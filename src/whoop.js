@@ -78,8 +78,16 @@ for(const [x,z] of MOT){
  for(let k=0;k<3;k++){const a=k*2.094+Math.atan2(-z,-x)+Math.PI;tube(G.frame,[[x,-.25,z],[x+Math.cos(a)*DUCT,-.25,z+Math.sin(a)*DUCT]],'#2e2b27',.1);}
  cyl(G.frame,.95,.14,plastic,x,-.24,z);
 }
-for(const [x,z] of [[1,0],[0,1],[-1,0],[0,-1]]){const p=18*MM,q=33*MM;cyl(G.frame,.24,.3,plastic,x*p,-.18,z*p);cyl(G.frame,.2,.7,plastic,x*q,0,z*q);tube(G.frame,[[x*p,-.25,z*p],[x*q,-.25,z*q]],'#2e2b27',.14);}
-for(const [a,b] of [[1,0],[0,1],[-1,0],[0,-1]].map((v,i,l)=>[v,l[(i+1)%4]]))tube(G.frame,[[a[0]*18*MM,-.25,a[1]*18*MM],[b[0]*18*MM,-.25,b[1]*18*MM]],'#2e2b27',.14);
+// Цельная крестовая несущая часть рамы: центральная площадка и четыре широких луча.
+box(G.frame,2.25,.24,2.25,plastic,0,-.22,0);
+// Лучи заходят под кольца и визуально объединяют все четыре моторных канала в одну раму.
+for(const [x,z] of MOT){
+  const dist=Math.hypot(x,z),ux=x/dist,uz=z/dist;
+  const length=dist-DUCT*.62;
+  const cx=ux*length*.5,cz=uz*length*.5;
+  const beam=box(G.frame,length,.24,1.05,plastic,cx,-.22,cz);
+  beam.rotation.y=-Math.atan2(uz,ux);
+}
 // моторы на раме, у каждого свой провод с белым разъёмом
 const plug=[];
 MOT.forEach(([x,z],i)=>{const g=G['m'+i]=group(CX+x,z),c=i===0||i===3?'#c92a22':'#151515';
