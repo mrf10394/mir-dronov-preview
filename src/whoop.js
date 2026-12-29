@@ -68,7 +68,7 @@ add(G.camera,new THREE.SphereGeometry(.3,28,16),mat('#17324a',.9,.04),0,.55,-.84
 G.antenna=group(10,5.2);cyl(G.antenna,.14,.12,gold,0,.04,-.7);tube(G.antenna,[[0,.06,-.7],[0,.08,0],[.4,.08,.6],[1.6,.08,1]],'#0c0c0c',.05);tube(G.antenna,[[1.6,.08,1],[2.9,.08,1.3]],'#e8e8e8',.045);
 G.battery=group(10,8.4);box(G.battery,2.6,.55,1,mat('#c7a11d',.2,.5),0,.18,0);label(G.battery,'1S LiPo · BT2.0',0,.47,0,.42,'#101010');
 // рама по чертежу, в одном масштабе с платами: 1 мм = 0,157
-const MM=.157,CX=-3,OFF=33.25*MM,DUCT=26.75*MM;
+const MM=.157,CX=-3,OFF=28.5*MM,DUCT=26.75*MM;
 const MOT=[[OFF,OFF],[OFF,-OFF],[-OFF,OFF],[-OFF,-OFF]];
 const plastic=mat('#4a453e',.2,.25,{transparent:true,opacity:.82}),redm=mat('#b3202a',.7,.35),copper=mat('#c4712f',.85,.35);
 G.frame=group(CX,0);
