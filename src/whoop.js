@@ -159,34 +159,44 @@ const all=document.createElement('button');all.textContent='Весь стол';a
 const BUILD=[['VTX',()=>{G.vtx.position.set(-3,1.5,0);look([-3,0,28]);}],['Камеру',()=>G.camera.position.set(-3,.9,-4.6)],
  ['Антенну',()=>G.antenna.position.set(-3,2,3)],['Пропеллеры',null],['Аккумулятор',()=>G.battery.position.set(-3,-.25,4)]];
 const buildText=()=>{const b=$('build');b.textContent=step>=BUILD.length?'ДРОН СОБРАН':!BUILD[step][1]?`ПОСТАВЬ ПРОПЕЛЛЕРЫ: ${props.filter(p=>p.motor>=0).length} из 4`:'УСТАНОВИТЬ: '+BUILD[step][0].toUpperCase();if(step>0)b.disabled=step>=BUILD.length||!BUILD[step][1];if(BUILD[step]&&!BUILD[step][1]){propTask();if(!props.some(p=>p.motor>=0))look([-6,0,32]);}};
-$('build').onclick=()=>{if(step>=BUILD.length||!BUILD[step][1])return;wires.visible=false;hit.forEach(m=>m.visible=false);root.children.forEach(o=>{if(o.userData.pinLabel)o.visible=false;});BUILD[step++][1]();buildText();};
+$('build').onclick=()=>{if(step>=BUILD.length||!BUILD[step][1])return;wires.visible=false;hit.forEach(m=>m.visible=false);root.children.forEach(o=>{if(o.userData.pinLabel)o.visible=false;});BUILD[step++][1]();if(step===PROP_STEP&&mounted()===4)step++;buildText();};
 $('reset').onclick=()=>location.reload();
-// ---------- установка пропеллеров ----------
-const PROP_STEP=BUILD.findIndex(b=>!b[1]);let held=null;
+// ---------- установка пропеллеров: перетаскивание (или нажать пропеллер, затем мотор) ----------
+const PROP_STEP=BUILD.findIndex(b=>!b[1]);let held=null,drag=null,down;
 const mounted=()=>props.filter(p=>p.motor>=0).length;
 const say=(t,c='')=>$('msg').innerHTML=`<p class="${c}">${t}</p>`;
-function propTask(){$('task').innerHTML='<h2>Пропеллеры</h2><p>Нажми на пропеллер, потом на мотор. Направление вращения должно совпадать: <b>M1 и M4 — CW, M2 и M3 — CCW</b>.</p>';}
+function propTask(){$('task').innerHTML='<h2>Пропеллеры</h2><p>Перетащи пропеллер на мотор. <b>M1 и M4 — CW (голубые), M2 и M3 — CCW (оранжевые)</b>.</p>';}
 function park(p){p.motor=-1;p.g.position.set(p.home[0],0,p.home[1]);p.g.scale.setScalar(.55);}
-function propClick(p){
- const prop=props.find(q=>{const s=q.motor<0?2.1:2.6;return Math.hypot(q.g.position.x-p.x,q.g.position.z-p.z)<s;});
- const m=MOT.findIndex(([x,z])=>Math.hypot(CX+x-p.x,z-p.z)<2.6);
- if(held&&m>=0){
-  if(props.some(q=>q.motor===m))return say('На этом моторе уже есть пропеллер.','bad');
-  if(held.dir!==MOTOR_DIR[m])return say(`M${m+1} вращается ${MOTOR_DIR[m]}, а это пропеллер ${held.dir}. Он будет толкать воздух не туда.`,'bad');
-  held.motor=m;held.g.position.set(CX+MOT[m][0],1.05,MOT[m][1]);held.g.scale.setScalar(1);held=null;say(`Пропеллер установлен на M${m+1}.`,'ok');
-  buildText();if(mounted()===4){step++;buildText();say('Все четыре пропеллера на месте.','ok');}return;
- }
- if(prop){if(held&&held.motor<0)park(held);
-  if(prop.motor>=0){park(prop);held=null;buildText();return say('Пропеллер снят.');}
-  held=prop;prop.g.position.y=1;prop.g.scale.setScalar(.65);say(`Выбран пропеллер ${prop.dir}. Теперь нажми на мотор.`);}
+function place(p,at){
+ const m=MOT.findIndex(([x,z])=>Math.hypot(CX+x-at.x,z-at.z)<3);
+ if(m<0){park(p);return say('Отпусти пропеллер над мотором.');}
+ if(props.some(q=>q!==p&&q.motor===m)){park(p);return say('На этом моторе уже есть пропеллер.','bad');}
+ if(p.dir!==MOTOR_DIR[m]){park(p);return say(`M${m+1} вращается ${MOTOR_DIR[m]}, а это пропеллер ${p.dir}. Он будет толкать воздух не туда.`,'bad');}
+ p.motor=m;p.g.position.set(CX+MOT[m][0],1.05,MOT[m][1]);p.g.scale.setScalar(1);say(`Пропеллер установлен на M${m+1}. Установлено: ${mounted()} из 4.`,'ok');
+ if(step===PROP_STEP){if(mounted()===4)step++;buildText();}
 }
-const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down;const cv=renderer.domElement;
-cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
-cv.addEventListener('pointerup',e=>{if((step&&step!==PROP_STEP)||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8)return;const r=cv.getBoundingClientRect();
- ptr.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);ray.setFromCamera(ptr,camera);
- const p=ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),step?-1:-.15),new THREE.Vector3());if(!p)return;
- if(step===PROP_STEP)return propClick(p);
- const [d,m]=hit.map(m=>[Math.hypot(m.position.x-p.x,m.position.z-p.z),m]).sort((a,b)=>a[0]-b[0])[0];if(d<.2)choose(m);});
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2(),cv=renderer.domElement;
+function point(e,y){const r=cv.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);ray.setFromCamera(ptr,camera);return ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-y),new THREE.Vector3());}
+const nearPin=p=>p&&hit.map(m=>[Math.hypot(m.position.x-p.x,m.position.z-p.z),m]).sort((a,b)=>a[0]-b[0])[0];
+const propAt=p=>p&&props.find(q=>Math.hypot(q.g.position.x-p.x,q.g.position.z-p.z)<(q.motor<0?2.1:1.6));
+// capture: перехватываем касание раньше, чем камера начнёт вращаться
+cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];
+ const pin=!step&&nearPin(point(e,.15));if(pin&&pin[0]<.2)return;
+ const p=propAt(point(e,1.05));if(p){drag={p,moved:false};controls.enabled=false;cv.setPointerCapture(e.pointerId);}},{capture:true});
+cv.addEventListener('pointermove',e=>{if(!drag||(!drag.moved&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<8))return;
+ const at=point(e,1.05);if(!at)return;if(!drag.moved){drag.moved=true;drag.p.motor=-1;drag.p.g.scale.setScalar(1);if(held&&held!==drag.p&&held.motor<0)park(held);held=null;}
+ drag.p.g.position.set(at.x,1.4,at.z);});
+cv.addEventListener('pointercancel',()=>{if(drag&&drag.moved)park(drag.p);drag=null;controls.enabled=true;});
+cv.addEventListener('pointerup',e=>{const d=drag;drag=null;controls.enabled=true;
+ if(d&&d.moved){const at=point(e,1.05);if(at)place(d.p,at);else park(d.p);return;}
+ if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8)return;
+ if(d){if(d.p.motor>=0){park(d.p);if(step===PROP_STEP)buildText();return say('Пропеллер снят.');}
+  if(held&&held!==d.p)park(held);held=d.p;held.g.position.y=1;held.g.scale.setScalar(.65);return say(`Выбран пропеллер ${held.dir}. Нажми на мотор.`);}
+ if(held){const at=point(e,1.05);if(at){const p=held;held=null;place(p,at);}return;}
+ if(step)return;const pin=nearPin(point(e,.15));if(pin&&pin[0]<.2)choose(pin[1]);});
+// канопа — просто картинка на столе: public/canopy.png
+new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}canopy.png`,t=>{t.colorSpace=THREE.SRGBColorSpace;const k=5/Math.max(t.image.width,t.image.height);
+ const m=add(root,new THREE.PlaneGeometry(t.image.width*k,t.image.height*k),new THREE.MeshBasicMaterial({map:t,transparent:true}),12,-.12,-9);m.rotation.x=-Math.PI/2;});
 function resize(){const el=$('whoop-world'),w=el.clientWidth,h=el.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);controls.maxDistance=60;look(step?[-3,0,28]:[-1,0,40]);}
 addEventListener('resize',resize);resize();buildText();render();
 renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera);});
