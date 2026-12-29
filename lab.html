@@ -1,0 +1,16 @@
+<!doctype html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>МИР ДРОНОВ — Инженерный стенд</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1114;color:#e8eef0;font:14px/1.45 system-ui,sans-serif}
+#c{position:fixed;inset:0;touch-action:none}
+header{position:fixed;top:0;left:0;right:0;padding:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button,a{background:#1b252a;color:#e8eef0;border:1px solid #3a4a52;border-radius:8px;padding:7px 11px;font:inherit;text-decoration:none;cursor:pointer}
+button.on{border-color:#4fd6c0}
+#card{position:fixed;left:10px;bottom:10px;width:min(380px,calc(100% - 20px));max-height:42%;overflow:auto;box-sizing:border-box;background:#141c20ee;border:1px solid #3a4a52;border-radius:12px;padding:12px}
+h2{margin:0 0 6px;font-size:18px}p{margin:4px 0}
+header button,header a{font-size:17px;padding:10px 15px}header button.on{background:#1f5a52}
+#card{font-size:19px;width:min(420px,calc(100% - 20px));max-height:48%;padding:16px}#card h2{font-size:25px}.step{font-size:21px}.small{font-size:15px;color:#aab8bd}.ok{color:#7ee2a8}.bad{color:#ff8f85}
+@media(max-width:700px){header button,header a{font-size:14px;padding:8px 10px}#card{font-size:16px;max-height:36%}.step{font-size:17px}}
+</style></head><body><canvas id="c"></canvas>
+<header><a href="./">← Ангар</a><span id="tabs"></span></header>
+<div id="card"></div>
+<script type="module" src="/src/lab.js"></script></body></html>
