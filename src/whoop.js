@@ -61,11 +61,11 @@ const bench=new THREE.Group();bench.scale.set(1.9,1,2);root.add(bench);
   }
   // Forward camera aperture, lens and small protective brow.
   const lens=new THREE.Mesh(new THREE.CylinderGeometry(.68,.68,.18,32),lensMat);
-  lens.rotation.x=Math.PI/2;lens.position.set(0,.92,1.82);canopy.add(lens);
+  lens.rotation.x=Math.PI/2;lens.position.set(0,.92,-1.82);canopy.add(lens);
   const rim=new THREE.Mesh(new THREE.TorusGeometry(.68,.10,10,32),trimMat);
-  rim.rotation.x=Math.PI/2;rim.position.set(0,.92,1.92);canopy.add(rim);
+  rim.rotation.x=Math.PI/2;rim.position.set(0,.92,-1.92);canopy.add(rim);
   const brow=new THREE.Mesh(new THREE.BoxGeometry(1.85,.22,.38),shellMat);
-  brow.position.set(0,1.58,1.58);brow.rotation.x=-.18;canopy.add(brow);
+  brow.position.set(0,1.58,-1.58);brow.rotation.x=-.18;canopy.add(brow);
   // Side ribs make the canopy silhouette readable from the top view.
   for(const side of [-1,1]){
     const rib=new THREE.Mesh(new THREE.BoxGeometry(.22,.7,2.5),mat('#202729',.25,.36));
