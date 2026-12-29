@@ -48,9 +48,9 @@ fetch(`${import.meta.env.BASE_URL}models/fin_buter_0.8_22.4.stl`)
   .catch(error=>console.error('Не удалось загрузить STL канопы',error));box(bench,20,.5,12.5,wood,0,-.55,0);box(bench,13.5,.12,10.4,mat('#1f5c63',0,.85),.8,-.24,0);
 box(bench,1.8,.8,1.4,blue,-8.6,.1,-4.6);cyl(bench,.18,.08,black,-8.2,.55,-4.6);tube(bench,[[-7.8,.2,-4.4],[-6.8,.1,-3.9],[-7.4,.0,-3.2]],'#222222',.05);
 tube(bench,[[-7.4,0,-3.2],[-6.2,0,-3.5]],'#c9ced2',.06);tube(bench,[[-7.9,0,-3.1],[-7.4,0,-3.2]],'#1f5fae',.13);
-for(const s of [-.14,.14])tube(bench,[[-5.6,0,5.3+s],[-4.6,.05,5.3+s],[-3.7,0,5.3]],'#c9ced2',.045);
-for(const [s,c] of [[-.3,'#b92f27'],[.3,'#b92f27']]){tube(bench,[[-7.8,0,4.7+s],[-7,0,4.7]],c,.11);tube(bench,[[-7,0,4.7],[-6.4,0,4.7-s*.4]],'#9aa3a8',.07);}
-[['#b92f27',5.1],['#1f5fae',5.6]].forEach(([c,z])=>{tube(bench,[[5.6,0,z],[6.8,0,z]],c,.14);tube(bench,[[6.8,0,z],[8,0,z]],'#c9ced2',.045);});
+// Removed unused loose cables/connectors from the workbench.
+// Removed unused loose cables/connectors from the workbench.
+// Removed unused loose cables/connectors from the workbench.
 for(let i=0;i<6;i++){const x=7.8+(i%2)*1.2,z=-5+Math.floor(i/2)*1.1;box(bench,1.1,.45,1,mat('#2c3940',.2,.6),x,-.08,z);for(let k=0;k<4;k++)cyl(bench,.07,.3,steel,x-.3+k*.2,.2,z+(k%2)*.2,8);}
 // ---------- компоненты: платы из фотографий ----------
 const group=(x,z,y=0)=>{const g=new THREE.Group();g.position.set(x,y,z);root.add(g);return g;};
