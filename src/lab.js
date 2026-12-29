@@ -85,11 +85,11 @@ const black=std('#121416',.3,.45),red=std('#b8241c',.15,.4),yellow=std('#e0ab1b'
 const hit=[];
 function pin(id,n,x,z,tag=true,angle=0){const m=bx(.18,.04,.26,gold.clone(),x,.02,z);m.rotation.y=angle;m.userData={id,n};hit.push(m);if(tag){const tx=x+Math.sin(angle)*.25,tz=z+Math.cos(angle)*.25;text(n,tx,tz,44,22,n.length>2?10:16,.03);}}
 const pins=(dev,list,x,z,angle=0)=>list.forEach((n,i)=>{const off=(i-(list.length-1)/2)*.36,px=x+Math.cos(angle)*off,pz=z-Math.sin(angle)*off;pin(dev+'.'+n,n,px,pz,false,angle);const tx=px+Math.sin(angle)*.25,tz=pz+Math.cos(angle)*.25;text(n,tx,tz,44,22,n.length>2?10:16,.03);});
-// камера Foxeer
-bx(1.1,.9,.7,black,-4.3,.3,-2.1);const lens=cyl(.42,.55,black,-4.3,.3,-2.7);lens.rotation.x=Math.PI/2;
-for(let i=0;i<24;i++){const a=i*Math.PI/12;bx(.06,.06,.18,black,-4.3+Math.cos(a)*.43,.3+Math.sin(a)*.43,-2.75);}
-const eye=mesh(new THREE.SphereGeometry(.3,32,16),std('#14304a',.9,.05),-4.3,.3,-2.94);eye.scale.z=.4;
-text('FOXEER',-4.3,-2.05,100,26,20,.76);bx(1.7,.08,.55,black,-4.3,-.08,-1.2);pins('cam',['5V','GND','Video','Menu'],-4.3,-1.2);
+// камера Foxeer — вместо центральной LED-ленты
+bx(1.1,.9,.7,black,0,.3,-3.55);const lens=cyl(.42,.55,black,0,.3,-4.15);lens.rotation.x=Math.PI/2;
+for(let i=0;i<24;i++){const a=i*Math.PI/12;bx(.06,.06,.18,black,Math.cos(a)*.43,.3+Math.sin(a)*.43,-4.2);}
+const eye=mesh(new THREE.SphereGeometry(.3,32,16),std('#14304a',.9,.05),0,.3,-4.39);eye.scale.z=.4;
+text('FOXEER',0,-3.5,100,26,20,.76);bx(1.7,.08,.55,black,0,-.08,-2.65);pins('cam',['5V','GND','Video','Menu'],0,-2.65);
 // ELRS с T-антенной
 bx(1.5,.14,1.1,std('#101513',.2,.5),4.3,-.08,-1.4);bx(.42,.12,.42,black,4.15,.05,-1.65);bx(.3,.09,.18,metal,4.65,.04,-1.7);
 wire([[4.6,.1,-1.9],[4.6,.3,-2.5],[4.3,.15,-3.2]],'#111111',.035);bx(.5,.16,.24,black,4.3,.12,-3.25);const ant=cyl(.035,2.2,std('#eeeeee'),4.3,.12,-3.3);ant.rotation.z=Math.PI/2;
@@ -140,7 +140,6 @@ function strip(id,name,x,z,leds,angle=0){const plate=bx(leds*.24+.3,.1,.42,black
  for(let i=0;i<leds;i++){const c=['#ff3b30','#ff9500','#34c759','#0a84ff','#bf5af2'][i%5],[ox,oz]=rotateOffset((i-(leds-1)/2)*.24,-.05,angle),m=bx(.15,.07,.17,std(c,0,.3,{emissive:c,emissiveIntensity:.6}),x+ox,-.04,z+oz);m.rotation.y=angle;}
  const [tx,tz]=rotateOffset(0,-.4,angle);text(name,x+tx,z+tz,150,22,15);
  const [px,pz]=rotateOffset(0,.45,angle);pins(id,['DIN','5V','G'],x+px,z+pz,angle);}
-strip('led','LED-ЛЕНТА',0,-3.55,5);
 strip('d4','ЛУЧ D4',-2.75,-3.05,3,Math.PI*3/4);strip('d2','ЛУЧ D2',2.75,-3.05,3,Math.PI/4);strip('d3','ЛУЧ D3',-2.75,2.75,3,-Math.PI*3/4);strip('d1','ЛУЧ D1',2.75,2.75,3,-Math.PI/4);
 // ---------- соединения ----------
 // [контакт устройства, контакт FC или ESC]
@@ -149,11 +148,10 @@ const TASKS={
  'Камера':[['cam.Video','CAM'],['cam.Menu','CC'],['cam.5V','5V'],['cam.GND','G']],
  'VTX':[['vtx.VID','VTX'],['vtx.RX','T1'],['vtx.5V','5V'],['vtx.GND','G']],
  'Зуммер':[['bz.+','BZ+'],['bz.-','BZ-']],
- 'LED-лента':[['led.DIN','LED'],['led.5V','5V'],['led.G','G']],
  'LED на лучах':['4','2','3','1'].flatMap(n=>[['d'+n+'.DIN','D'+n],['d'+n+'.5V','5V'],['d'+n+'.G','G']]),
  'ESC и моторы':[['fc.cable','esc.cable'],['mot.M1','esc.M1'],['mot.M2','esc.M2'],['mot.M3','esc.M3'],['mot.M4','esc.M4'],['bat.+','esc.+'],['bat.-','esc.-']],
 };
-const NOTE={'LED-лента':'Обычная площадка LED управляется Betaflight. Стрелка данных на ленте идёт от DIN.','LED на лучах':'D1–D4 светят одинаково. Долгое нажатие BOOT переключает управление между SpeedyBee и Betaflight.','Камера':'Питание 5 В — учебное допущение: проверь паспорт своей Foxeer.','VTX':'Требует подтверждения: сверь питание и управление с инструкцией своей платы.','ESC и моторы':'Мотор подключается тремя проводами. Здесь они показаны одним действием.'};
+const NOTE={'LED на лучах':'D1–D4 светят одинаково. Долгое нажатие BOOT переключает управление между SpeedyBee и Betaflight.','Камера':'Питание 5 В — учебное допущение: проверь паспорт своей Foxeer.','VTX':'Требует подтверждения: сверь питание и управление с инструкцией своей платы.','ESC и моторы':'Мотор подключается тремя проводами. Здесь они показаны одним действием.'};
 const FCN=new Set([...PADS.map(p=>p.n),'D1','D2','D3','D4']);
 const key=d=>d.id.startsWith('fc.')&&FCN.has(d.n)?d.n:d.id;
 function find(a,b){for(const [task,list] of Object.entries(TASKS))for(const l of list){
