@@ -12,3 +12,5 @@
 .panel{position:absolute;z-index:3;top:68px;right:0;bottom:0;width:340px;padding:20px;overflow:auto;background:#0e171c;border-left:1px solid var(--line);font-size:17px;line-height:1.5}
 .panel h2{font-size:26px;margin:0 0 8px}.panel button{width:100%;margin:6px 0;padding:13px;font-size:15px;border-radius:6px;border:1px solid var(--teal);background:#102a2a;color:#e8fffb;cursor:pointer}.panel button:disabled{opacity:.4}.panel small{font-size:13px;color:var(--muted)}.ok{color:#7ee2a8}.bad{color:#ff8f85}
 @media(max-width:760px){.whoop-top{height:58px}.whoop-brand{font-size:16px}.whoop-brand small{font-size:12px}#whoop-world{top:58px;right:0;bottom:36%}.panel{top:auto;left:0;width:auto;height:36%;padding:12px;font-size:15px}.panel h2{font-size:22px}}
+
+.panel #views{display:flex;flex-wrap:wrap;gap:6px}.panel #views button{width:auto;padding:8px 10px;font-size:14px}
