@@ -14,3 +14,12 @@
 @media(max-width:760px){.whoop-top{height:58px}.whoop-brand{font-size:16px}.whoop-brand small{font-size:12px}#whoop-world{top:58px;right:0;bottom:36%}.panel{top:auto;left:0;width:auto;height:36%;padding:12px;font-size:15px}.panel h2{font-size:22px}}
 
 .panel #views{display:flex;flex-wrap:wrap;gap:6px}.panel #views button{width:auto;padding:8px 10px;font-size:14px}
+
+
+/* Shared navigation styling used on every workshop page. */
+.whoop-top{justify-content:flex-start;gap:24px}
+.whoop-top .site-nav{display:flex;align-items:center;gap:8px;margin-left:auto}
+.whoop-top .site-nav a{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 13px;border:1px solid rgba(160,190,195,.25);border-radius:8px;background:#0d1b20b8;color:#c5d5d5;text-decoration:none;font:700 10px/1.2 Manrope,system-ui,sans-serif;letter-spacing:.045em;white-space:nowrap}
+.whoop-top .site-nav a.active{border-color:#25e0c3;background:#12312e;color:#6df0d8}
+@media(max-width:900px){.whoop-top{gap:10px;padding:0 14px}.whoop-top .site-nav{gap:5px}.whoop-top .site-nav a{padding:0 8px;font-size:9px}}
+@media(max-width:650px){.whoop-top{height:auto;min-height:58px;flex-wrap:wrap;padding:7px 10px;gap:6px}.whoop-top .site-nav{order:3;width:100%;margin:0}.whoop-top .site-nav a{flex:1;min-height:32px;padding:0 5px;font-size:8px;white-space:normal;text-align:center}.whoop-brand{font-size:14px}}
