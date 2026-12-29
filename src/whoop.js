@@ -81,21 +81,13 @@ for(const [x,z] of MOT){
 for(const [x,z] of [[1,0],[0,1],[-1,0],[0,-1]]){const p=18*MM,q=33*MM;cyl(G.frame,.24,.3,plastic,x*p,-.18,z*p);cyl(G.frame,.2,.7,plastic,x*q,0,z*q);tube(G.frame,[[x*p,-.25,z*p],[x*q,-.25,z*q]],'#2e2b27',.14);}
 for(const [a,b] of [[1,0],[0,1],[-1,0],[0,-1]].map((v,i,l)=>[v,l[(i+1)%4]]))tube(G.frame,[[a[0]*18*MM,-.25,a[1]*18*MM],[b[0]*18*MM,-.25,b[1]*18*MM]],'#2e2b27',.14);
 // моторы на раме, у каждого свой провод с белым разъёмом
-// Motor leads: white connector pads sit beside each motor; black leads run directly from FC.
-const motorFc=[MX(522,412),MX(522,304),MX(194,412),MX(194,305)];
-MOT.forEach(([x,z],i)=>{
- const g=G['m'+i]=group(CX+x,z);
- cyl(g,.8,.12,redm,0,-.1,0);cyl(g,.55,.35,copper,0,.12,0);
- for(let k=0;k<8;k++)box(g,.22,.4,.1,black,Math.cos(k*.785)*.6,.13,Math.sin(k*.785)*.6).rotation.y=-k*.785+1.57;
- cyl(g,.76,.3,black,0,.45,0);cyl(g,.78,.07,redm,0,.62,0);cyl(g,.09,.6,silver,0,.9,0,12);
- label(g,'M'+(i+1),0,.03,Math.sign(z)*1.45,.7);
- const px=CX+x*.86,pz=z*.86;
- // Small white motor connector, moved from the middle of the arm to the motor.
- box(root,.48,.18,.34,white,px,0,pz);
- // One direct black lead from the matching FC motor output to the connector.
- const [fx,fz]=motorFc[i];
- tube(root,[[fx,.18,fz],[fx+(px-fx)*.28,.34,fz+(pz-fz)*.28],[fx+(px-fx)*.72,.34,fz+(pz-fz)*.72],[px,.12,pz]],'#111111',.075);
-});
+const plug=[];
+MOT.forEach(([x,z],i)=>{const g=G['m'+i]=group(CX+x,z),c=i===0||i===3?'#c92a22':'#151515';
+ cyl(g,.8,.12,redm,0,-.1,0);cyl(g,.55,.35,copper,0,.12,0);for(let k=0;k<8;k++)box(g,.22,.4,.1,black,Math.cos(k*.785)*.6,.13,Math.sin(k*.785)*.6).rotation.y=-k*.785+1.57;
+ cyl(g,.76,.3,black,0,.45,0);cyl(g,.78,.07,redm,0,.62,0);cyl(g,.09,.6,silver,0,.9,0,12);label(g,'M'+(i+1),0,.03,Math.sign(z)*1.45,.7);
+ const px=CX+x*.64,pz=z*.6;plug[i]=[px,pz];
+ for(const o of [-.09,0,.09])tube(root,[[CX+x*.9+o,-.05,z*.9],[CX+x*.78+o,.02,z*.76],[px+o,.08,pz]],c,.04);
+ box(root,.5,.18,.34,white,px,0,pz);});
 G.props=group(-15,3);MOT.forEach(([x,z])=>{const g=new THREE.Group();g.position.set(x,0,z);G.props.add(g);cyl(g,.3,.16,black,0,0,0);for(let i=0;i<3;i++){const b=add(g,new THREE.SphereGeometry(1,20,8),mat('#35c8d8',.1,.25,{transparent:true,opacity:.6}),Math.cos(i*2.094)*1.55,0,-Math.sin(i*2.094)*1.55);b.scale.set(1.55,.05,.6);b.rotation.y=i*2.094;}});G.props.scale.setScalar(.3);
 // ---------- контакты ----------
 const pins={},hit=[];
