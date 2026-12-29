@@ -83,8 +83,8 @@ const text=(t,x,z,w=120,h=22,s=14,y=.02)=>{const m=label(t,x*100+602,z*100+340,w
 const wire=(pts,color,r=.028)=>mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),32,r,8),std(color,.1,.45),0,0,0);
 const black=std('#121416',.3,.45),red=std('#b8241c',.15,.4),yellow=std('#e0ab1b',.1,.5);
 const hit=[];
-function pin(id,n,x,z,tag=true,angle=0){const m=bx(.18,.04,.26,gold.clone(),x,.02,z);m.rotation.y=angle;m.userData={id,n};hit.push(m);if(tag){const tx=x+Math.sin(angle)*.25,tz=z+Math.cos(angle)*.25,t=text(n,tx,tz,44,22,n.length>2?10:16,.03);t.rotation.y=angle;}}
-const pins=(dev,list,x,z,angle=0)=>list.forEach((n,i)=>{const off=(i-(list.length-1)/2)*.36,px=x+Math.cos(angle)*off,pz=z-Math.sin(angle)*off;pin(dev+'.'+n,n,px,pz,false,angle);const tx=px+Math.sin(angle)*.25,tz=pz+Math.cos(angle)*.25,t=text(n,tx,tz,44,22,n.length>2?10:16,.03);t.rotation.y=angle;});
+function pin(id,n,x,z,tag=true,angle=0){const m=bx(.18,.04,.26,gold.clone(),x,.02,z);m.rotation.y=angle;m.userData={id,n};hit.push(m);if(tag){const tx=x+Math.sin(angle)*.25,tz=z+Math.cos(angle)*.25;text(n,tx,tz,44,22,n.length>2?10:16,.03);}}
+const pins=(dev,list,x,z,angle=0)=>list.forEach((n,i)=>{const off=(i-(list.length-1)/2)*.36,px=x+Math.cos(angle)*off,pz=z-Math.sin(angle)*off;pin(dev+'.'+n,n,px,pz,false,angle);const tx=px+Math.sin(angle)*.25,tz=pz+Math.cos(angle)*.25;text(n,tx,tz,44,22,n.length>2?10:16,.03);});
 // камера Foxeer
 bx(1.1,.9,.7,black,-4.3,.3,-2.1);const lens=cyl(.42,.55,black,-4.3,.3,-2.7);lens.rotation.x=Math.PI/2;
 for(let i=0;i<24;i++){const a=i*Math.PI/12;bx(.06,.06,.18,black,-4.3+Math.cos(a)*.43,.3+Math.sin(a)*.43,-2.75);}
@@ -138,7 +138,7 @@ for(const [d,list] of [['D4',[['G',410,196],['5V',416,155],['D4',462,146]]],['D2
 const rotateOffset=(dx,dz,a)=>[Math.cos(a)*dx+Math.sin(a)*dz,-Math.sin(a)*dx+Math.cos(a)*dz];
 function strip(id,name,x,z,leds,angle=0){const plate=bx(leds*.24+.3,.1,.42,black,x,-.12,z);plate.rotation.y=angle;
  for(let i=0;i<leds;i++){const c=['#ff3b30','#ff9500','#34c759','#0a84ff','#bf5af2'][i%5],[ox,oz]=rotateOffset((i-(leds-1)/2)*.24,-.05,angle),m=bx(.15,.07,.17,std(c,0,.3,{emissive:c,emissiveIntensity:.6}),x+ox,-.04,z+oz);m.rotation.y=angle;}
- const [tx,tz]=rotateOffset(0,-.4,angle),title=text(name,x+tx,z+tz,150,22,15);title.rotation.y=angle;
+ const [tx,tz]=rotateOffset(0,-.4,angle);text(name,x+tx,z+tz,150,22,15);
  const [px,pz]=rotateOffset(0,.45,angle);pins(id,['DIN','5V','G'],x+px,z+pz,angle);}
 strip('led','LED-ЛЕНТА',0,-3.55,5);
 strip('d4','ЛУЧ D4',-2.75,-3.05,3,Math.PI*3/4);strip('d2','ЛУЧ D2',2.75,-3.05,3,Math.PI/4);strip('d3','ЛУЧ D3',-2.75,2.75,3,-Math.PI*3/4);strip('d1','ЛУЧ D1',2.75,2.75,3,-Math.PI/4);
