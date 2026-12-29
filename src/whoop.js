@@ -88,6 +88,20 @@ MOT.forEach(([x,z],i)=>{const g=G['m'+i]=group(CX+x,z),c=i===0||i===3?'#c92a22':
  const px=CX+x*.64,pz=z*.6;plug[i]=[px,pz];
  for(const o of [-.09,0,.09])tube(root,[[CX+x*.9+o,-.05,z*.9],[CX+x*.78+o,.02,z*.76],[px+o,.08,pz]],c,.04);
  box(root,.5,.18,.34,white,px,0,pz);});
+// Three black FC phase leads run from each Matrix motor output to the white junction pad.
+// The motor's own three leads remain on the motor side of that pad.
+const fcMotorPads=[MX(522,412),MX(522,304),MX(194,412),MX(194,305)];
+plug.forEach(([px,pz],i)=>{
+ const [fx,fz]=fcMotorPads[i];
+ for(const o of [-.075,0,.075]){
+  tube(root,[
+   [fx+o,.13,fz],
+   [fx+(px-fx)*.28+o,.62,fz+(pz-fz)*.28],
+   [fx+(px-fx)*.72+o,.62,fz+(pz-fz)*.72],
+   [px+o,.16,pz]
+  ],'#111315',.038);
+ }
+});
 G.props=group(-15,3);MOT.forEach(([x,z])=>{const g=new THREE.Group();g.position.set(x,0,z);G.props.add(g);cyl(g,.3,.16,black,0,0,0);for(let i=0;i<3;i++){const b=add(g,new THREE.SphereGeometry(1,20,8),mat('#35c8d8',.1,.25,{transparent:true,opacity:.6}),Math.cos(i*2.094)*1.55,0,-Math.sin(i*2.094)*1.55);b.scale.set(1.55,.05,.6);b.rotation.y=i*2.094;}});G.props.scale.setScalar(.3);
 // ---------- контакты ----------
 const pins={},hit=[];
