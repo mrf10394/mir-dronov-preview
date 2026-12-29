@@ -2,15 +2,18 @@
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#0d1114;color:#e8eef0;font:14px/1.45 system-ui,sans-serif}
 #c{position:fixed;inset:0;touch-action:none}
-header{position:fixed;top:0;left:0;right:0;padding:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.site-header{position:fixed;z-index:5;top:0;left:0;right:0;min-height:62px;padding:9px 18px;display:flex;gap:18px;align-items:center;background:rgba(7,13,16,.82);border-bottom:1px solid #ffffff22;backdrop-filter:blur(12px)}
+.site-brand{color:#eef5f5;text-decoration:none;font-weight:800;letter-spacing:.1em;white-space:nowrap}
+.site-nav{display:flex;align-items:center;gap:7px;margin-left:auto}
+.site-nav a{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;border:1px solid #ffffff2b;border-radius:8px;background:#0d1b20b8;color:#c5d5d5;text-decoration:none;font:700 10px/1.2 system-ui,sans-serif;letter-spacing:.045em;white-space:nowrap}
+.site-nav a.active{border-color:#25e0c3;background:#12312e;color:#6df0d8}
 button,a{background:#1b252a;color:#e8eef0;border:1px solid #3a4a52;border-radius:8px;padding:7px 11px;font:inherit;text-decoration:none;cursor:pointer}
 button.on{border-color:#4fd6c0}
 #card{position:fixed;left:10px;bottom:10px;width:min(380px,calc(100% - 20px));max-height:42%;overflow:auto;box-sizing:border-box;background:#141c20ee;border:1px solid #3a4a52;border-radius:12px;padding:12px}
 h2{margin:0 0 6px;font-size:18px}p{margin:4px 0}
-header button,header a{font-size:17px;padding:10px 15px}header button.on{background:#1f5a52}
 #card{font-size:19px;width:min(420px,calc(100% - 20px));max-height:48%;padding:16px}#card h2{font-size:25px}.step{font-size:21px}.small{font-size:15px;color:#aab8bd}.ok{color:#7ee2a8}.bad{color:#ff8f85}
-@media(max-width:700px){header button,header a{font-size:14px;padding:8px 10px}#card{font-size:16px;max-height:36%}.step{font-size:17px}}
+@media(max-width:760px){.site-header{padding:7px 9px;gap:6px;flex-wrap:wrap}.site-brand{font-size:12px}.site-nav{order:3;width:100%;gap:4px}.site-nav a{flex:1;min-height:31px;padding:0 5px;font-size:8px;white-space:normal;text-align:center}#card{font-size:16px;max-height:36%}.step{font-size:17px}}
 </style></head><body><canvas id="c"></canvas>
-<header><a href="./">← Ангар</a><span id="tabs"></span></header>
+<header class="site-header"><a class="site-brand" href="./index.html">МИР ДРОНОВ</a><nav class="site-nav" aria-label="Разделы мастерской"><a href="./index.html">СБОРКА FPV</a><a href="./whoop.html">СБОРКА WHOOP 1S</a><a class="active" href="./lab.html">ИНЖЕНЕРНАЯ ЛАБОРАТОРИЯ</a></nav><span id="tabs"></span></header>
 <div id="card"></div>
 <script type="module" src="/src/lab.js"></script></body></html>
