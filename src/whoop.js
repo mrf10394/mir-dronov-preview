@@ -34,7 +34,7 @@ fetch(`${import.meta.env.BASE_URL}models/fin_buter_0.8_22.4.stl`)
   .then(response=>{if(!response.ok)throw new Error(`HTTP ${response.status}`);return response.text();})
   .then(stlText=>{
     const positions=[];
-    const vertexPattern=/vertex\\s+([-+0-9.eE]+)\\s+([-+0-9.eE]+)\\s+([-+0-9.eE]+)/g;
+    const vertexPattern=/vertex\s+([-+0-9.eE]+)\s+([-+0-9.eE]+)\s+([-+0-9.eE]+)/g;
     let match;
     while((match=vertexPattern.exec(stlText))!==null){
       positions.push(Number(match[1]),Number(match[2]),Number(match[3]));
