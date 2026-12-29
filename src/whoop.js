@@ -29,19 +29,20 @@ function tube(p,pts,color,r=.05){return add(p,new THREE.TubeGeometry(new THREE.C
 const steel=mat('#9aa3a8',.85,.3),red=mat('#b92f27',.15,.45),blue=mat('#1f5fae',.15,.45),wood=mat('#6b5138',.05,.7);
 
 const bench=new THREE.Group();bench.scale.set(1.9,1,2);root.add(bench);
-// STL canopy, original mesh scaled from millimeters to scene units.
+// STL canopy: keep the STL Z axis vertical and place it fully on the clear tabletop.
 const canopyLoader=new STLLoader();
 canopyLoader.load('./fin_buter_0.8_22.4.stl', geometry=>{
   geometry.computeVertexNormals();
   geometry.computeBoundingBox();
   const bb=geometry.boundingBox;
-  const canopy=new THREE.Mesh(geometry,mat('#20272b',.18,.34,{side:THREE.DoubleSide}));
-  canopy.scale.setScalar(MM);
   const center=new THREE.Vector3(); bb.getCenter(center);
-  canopy.position.set(13.2-center.x*MM, -.18-bb.min.z*MM, -8-center.y*MM);
-  canopy.rotation.x=-Math.PI/2;
-  canopy.castShadow=true; canopy.receiveShadow=true;
+  const canopy=new THREE.Mesh(geometry,mat('#252a2d',.12,.42,{side:THREE.DoubleSide}));
+  canopy.scale.setScalar(MM);
+  canopy.position.set(8.5-center.x*MM, -.18-bb.min.z*MM, -7-center.y*MM);
+  canopy.castShadow=true;
+  canopy.receiveShadow=true;
   root.add(canopy);
+  console.info('STL canopy loaded',bb.min.toArray(),bb.max.toArray());
 }, undefined, err=>console.error('Не удалось загрузить STL канопы',err));
 box(bench,20,.5,12.5,wood,0,-.55,0);box(bench,13.5,.12,10.4,mat('#1f5c63',0,.85),.8,-.24,0);
 box(bench,1.8,.8,1.4,blue,-8.6,.1,-4.6);cyl(bench,.18,.08,black,-8.2,.55,-4.6);tube(bench,[[-7.8,.2,-4.4],[-6.8,.1,-3.9],[-7.4,.0,-3.2]],'#222222',.05);
