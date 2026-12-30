@@ -149,12 +149,12 @@ const all=document.createElement('button');all.textContent='Весь стол';a
 let mode='wire',drag=null,down;
 const say=(t,c='')=>$('msg').innerHTML=`<p class="${c}">${t}</p>`;
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
-function part(key,name,g,at,need=[],o={}){return {key,name,g,at,need,on:false,free:null,home:g.position.clone(),hs:g.scale.x,rx:o.rx||0,dir:o.dir,motor:-1};}
-const PARTS=[part('vtx','VTX',G.vtx,V(CX,.75,0)),part('cam','камера',G.camera,V(CX,.9,-1.7),['vtx'],{rx:.45}),
+function part(key,name,g,at,need=[],o={}){return {key,name,g,at,need,on:false,free:null,home:g.position.clone(),hs:g.scale.x,rx:o.rx||0,ry:o.ry||0,dir:o.dir,motor:-1};}
+const PARTS=[part('vtx','VTX',G.vtx,V(CX,.75,0),[],{ry:Math.PI/4}),part('cam','камера',G.camera,V(CX,.9,-1.7),['vtx'],{rx:.45}),
  part('canopy','канопа',G.canopy,V(CX,.15,-9.15*MM),['vtx','cam']),part('ant','антенна',G.antenna,V(CX,1.1,3.6),['vtx']),part('bat','аккумулятор',G.battery,V(CX,-.55,4.2)),
  ...props.map((p,i)=>part('prop'+i,'пропеллер '+p.dir,p.g,null,[],{dir:p.dir}))];
 function put(p){const on=mode==='build'&&p.on,free=mode==='build'&&p.free;
- p.g.position.copy(on?p.at:free||p.home);p.g.scale.setScalar(on?1:p.hs);p.g.rotation.x=on?p.rx:0;}
+ p.g.position.copy(on?p.at:free||p.home);p.g.scale.setScalar(on?1:p.hs);p.g.rotation.x=on?p.rx:0;p.g.rotation.y=on?p.ry:0;}
 const have=k=>PARTS.find(p=>p.key===k).on;
 function panel(){
  const n=PARTS.filter(p=>p.on).length;
@@ -202,7 +202,7 @@ cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];if(mode!=='buil
  const at=point(e,p.g.position.y);drag={p,moved:false,y:p.g.position.y,dx:p.g.position.x-at.x,dz:p.g.position.z-at.z};},{capture:true});
 cv.addEventListener('pointermove',e=>{if(!drag||(!drag.moved&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<8))return;
  const p=drag.p;if(!drag.moved){const b=blockers(p);if(b.length){say('Сначала сними: '+b.join(', ')+'.','bad');drag=null;return;}
-  drag.moved=true;p.on=false;p.motor=-1;p.g.scale.setScalar(1);p.g.rotation.x=0;}
+  drag.moved=true;p.on=false;p.motor=-1;p.g.scale.setScalar(1);p.g.rotation.x=0;p.g.rotation.y=0;}
  const at=point(e,drag.y);if(at)p.g.position.set(at.x+drag.dx,Math.max(drag.y,1.5),at.z+drag.dz);});
 const drop=()=>{const d=drag;drag=null;controls.enabled=true;return d;};
 cv.addEventListener('pointercancel',()=>{const d=drop();if(d)put(d.p);});
