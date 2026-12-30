@@ -32,7 +32,7 @@ const bench=new THREE.Group();bench.scale.set(2.15,1,2);root.add(bench);
 // канопа 75 мм из STL: в одном масштабе с платами, только отображение
 new STLLoader().load(canopyUrl,g=>{g.center();g.computeBoundingBox();
  const m=new THREE.Mesh(g,mat('#d9822b',.1,.45,{side:THREE.DoubleSide}));m.scale.setScalar(MM);m.rotation.x=-Math.PI/2;
- m.position.set(16.5,-.18-g.boundingBox.min.z*MM,1.5);m.castShadow=m.receiveShadow=true;root.add(m);},undefined,e=>console.error('Канопа не загрузилась',e));
+ m.position.set(17,-.18-g.boundingBox.min.z*MM,1.5);m.castShadow=m.receiveShadow=true;root.add(m);},undefined,e=>console.error('Канопа не загрузилась',e));
 box(bench,20,.5,12.5,wood,0,-.55,0);box(bench,13.5,.12,10.4,mat('#1f5c63',0,.85),.8,-.24,0);
 box(bench,1.8,.8,1.4,blue,-8.6,.1,-4.6);cyl(bench,.18,.08,black,-8.2,.55,-4.6);tube(bench,[[-7.8,.2,-4.4],[-6.8,.1,-3.9],[-7.4,.0,-3.2]],'#222222',.05);
 tube(bench,[[-7.4,0,-3.2],[-6.2,0,-3.5]],'#c9ced2',.06);tube(bench,[[-7.9,0,-3.1],[-7.4,0,-3.2]],'#1f5fae',.13);
