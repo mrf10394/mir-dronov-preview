@@ -23,3 +23,10 @@
 .whoop-top .site-nav a.active{border-color:#25e0c3;background:#12312e;color:#6df0d8}
 @media(max-width:900px){.whoop-top{gap:10px;padding:0 14px}.whoop-top .site-nav{gap:5px}.whoop-top .site-nav a{padding:0 8px;font-size:9px}}
 @media(max-width:650px){.whoop-top{height:auto;min-height:58px;flex-wrap:wrap;padding:7px 10px;gap:6px}.whoop-top .site-nav{order:3;width:100%;margin:0}.whoop-top .site-nav a{flex:1;min-height:32px;padding:0 5px;font-size:8px;white-space:normal;text-align:center}.whoop-brand{font-size:14px}}
+
+/* крупный текст и переключатель режимов */
+#whoop-world{right:400px}.panel{width:400px;font-size:21px}.panel h2{font-size:32px}.panel button,.panel #views button{font-size:19px}.panel small{font-size:16px}
+.panel #modes{display:flex;gap:8px;margin-bottom:12px}.panel #modes button{font-size:22px}.panel #modes button.on{background:#25e0c3;color:#06201c;font-weight:700}
+.whoop-top .site-nav a{font-size:15px}.whoop-brand{font-size:24px}.whoop-brand small{font-size:15px}
+@media(max-width:900px){.whoop-top .site-nav a{font-size:13px}}
+@media(max-width:760px){#whoop-world{right:0;bottom:44%}.panel{width:auto;height:44%;font-size:18px}.panel h2{font-size:25px}.panel button,.panel #views button{font-size:16px}.panel #modes button{font-size:18px}.whoop-brand{font-size:18px}.whoop-brand small{font-size:13px}.whoop-top .site-nav a{font-size:12px}}
